@@ -1,38 +1,73 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { ShopProvider, useShop } from './context/ShopContext.jsx';
+import { UIProvider, useUI } from './context/UIContext.jsx';
+import { FilterProvider } from './context/FilterContext.jsx';
+import { useRoute } from './hooks/useRoute.js';
+import TopBar from './components/layout/TopBar.jsx';
+import Header from './components/layout/Header.jsx';
+import Footer from './components/layout/Footer.jsx';
+import CompareBar from './components/widgets/CompareBar.jsx';
+import FloatingWidgets from './components/widgets/FloatingWidgets.jsx';
+import BagDrawer from './components/cart/BagDrawer.jsx';
+import PincodeModal from './components/modals/PincodeModal.jsx';
+import TrackOrderModal from './components/modals/TrackOrderModal.jsx';
+import CompareModal from './components/modals/CompareModal.jsx';
+import SizeGuideModal from './components/modals/SizeGuideModal.jsx';
+import HomePage from './pages/HomePage.jsx';
+import ProductPage from './pages/ProductPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+import AdminApp from './admin/AdminApp.jsx';
+import { formatINR } from './utils/format.js';
 
-const WHATSAPP_NUMBER = import.meta.env?.VITE_WHATSAPP_NUMBER || '919830000000';
-const wa = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+const MODALS = {
+  bag: BagDrawer,
+  pincode: PincodeModal,
+  track: TrackOrderModal,
+  compare: CompareModal,
+  sizeGuide: SizeGuideModal
+};
 
-// NOTE: Best-effort scaffold. Your full pasted <App> was truncated; drop your complete
-// component in here. This placeholder keeps the Vite + Vercel build working.
-export default function App() {
+function Layout() {
+  const { products, loading } = useShop();
+  const { modal } = useUI();
+  const { slug, isHome } = useRoute();
+  const product = products.find((p) => p.slug === slug);
+  const Modal = MODALS[modal];
+
+  useEffect(() => {
+    document.title = product
+      ? `${product.title} (${formatINR(product.price)}) — Aanamika WhatsApp Store`
+      : 'Aanamika | Authentic Handloom & Boutique Marketplace — Order on WhatsApp';
+  }, [product]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A]">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-          <img src="/logo.webp" alt="Aanamika" className="h-11 w-11 rounded-xl object-cover border border-slate-200" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <div className="leading-tight">
-            <div className="text-lg font-extrabold tracking-tight">Aanamika</div>
-            <div className="text-[11px] text-slate-500">Silk Mark &amp; Artisan Handloom Store</div>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-10">
-        <h1 className="text-2xl sm:text-3xl font-extrabold">Authentic Handloom &amp; Boutique Marketplace</h1>
-        <p className="mt-2 text-slate-600">Order on WhatsApp. Cash on Delivery. Live fabric check.</p>
-        <a
-          className="inline-flex mt-6 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm"
-          href={wa('Namaste Aanamika! I would like assistance choosing a handloom piece.')}
-          target="_blank" rel="noreferrer"
-        >
-          Chat on WhatsApp
-        </a>
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">
-        &copy; {new Date().getFullYear()} Aanamika. All rights reserved.
-      </footer>
+      <TopBar />
+      <Header />
+      {isHome ? (
+        <HomePage />
+      ) : product ? (
+        <ProductPage key={product.id} product={product} />
+      ) : (
+        <NotFoundPage loading={Boolean(slug) && loading} />
+      )}
+      <CompareBar />
+      <Footer />
+      <FloatingWidgets />
+      {Modal && <Modal />}
     </div>
+  );
+}
+
+export default function App() {
+  if (/^\/admin(\/|$)/.test(window.location.pathname)) return <AdminApp />;
+  return (
+    <ShopProvider>
+      <UIProvider>
+        <FilterProvider>
+          <Layout />
+        </FilterProvider>
+      </UIProvider>
+    </ShopProvider>
   );
 }

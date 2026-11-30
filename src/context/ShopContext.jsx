@@ -1,0 +1,61 @@
+import React, { createContext, useContext, useMemo, useState } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState.js';
+import { useProducts } from '../hooks/useProducts.js';
+import { priceBag, MAX_QTY } from '../../shared/pricing.js';
+
+const ShopContext = createContext(null);
+export const useShop = () => useContext(ShopContext);
+
+export function ShopProvider({ children }) {
+  const { products, loading } = useProducts();
+  const [cart, setCart] = usePersistentState('aanamika:cart', []);
+  const [wishlist, setWishlist] = usePersistentState('aanamika:wishlist', []);
+  const [orders, setOrders] = usePersistentState('aanamika:orders', []);
+  const [pincode, setPincode] = usePersistentState('aanamika:pincode', '700156');
+  const [compareIds, setCompareIds] = useState([]);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+
+  // Bag lines always use the latest catalogue price.
+  const lines = useMemo(
+    () =>
+      cart.flatMap((item) => {
+        const p = products.find((x) => x.id === item.id);
+        return p ? [{ ...item, sku: p.sku, title: p.title, price: p.price, mrp: p.mrp, pattern: p.pattern, palette: p.palette, image: p.image }] : [];
+      }),
+    [cart, products]
+  );
+  const totals = priceBag(lines, appliedCoupon);
+  const same = (a, b) => a.id === b.id && a.color === b.color && a.size === b.size;
+
+  const addItem = (product, qty = 1, color = product.colors[0], size = product.sizes[0]) => {
+    const line = { id: product.id, color, size, qty };
+    setCart((prev) =>
+      prev.some((i) => same(i, line))
+        ? prev.map((i) => (same(i, line) ? { ...i, qty: Math.min(MAX_QTY, i.qty + qty) } : i))
+        : [...prev, line]
+    );
+  };
+  const changeQty = (line, delta) =>
+    setCart((prev) =>
+      prev
+        .map((i) => (same(i, line) ? { ...i, qty: Math.min(MAX_QTY, i.qty + delta) } : i))
+        .filter((i) => i.qty > 0)
+    );
+  const clearBag = () => {
+    setCart([]);
+    setAppliedCoupon(null);
+  };
+  const toggleWishlist = (id) =>
+    setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleCompare = (id) =>
+    setCompareIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id].slice(-3)));
+
+  const value = {
+    products, loading, lines, totals, addItem, changeQty, clearBag,
+    appliedCoupon, setAppliedCoupon, wishlist, toggleWishlist,
+    compareIds, setCompareIds, toggleCompare,
+    orders, addOrder: (o) => setOrders((prev) => [o, ...prev].slice(0, 20)),
+    pincode, setPincode
+  };
+  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
+}
