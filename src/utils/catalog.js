@@ -27,3 +27,7 @@ export function filterProducts(products, f, wishlist) {
     )
     .sort(SORTS[f.sortBy]);
 }
+
+export const slugOf = (text) => text.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const categoryBySlug = (products, slug) => [...new Set(products.map((p) => p.category))].find((c) => slugOf(c) === slug);
+export const sortProducts = (list, sortBy) => [...list].sort(SORTS[sortBy] || SORTS.featured);

@@ -15,7 +15,7 @@ export default function TopBar() {
             WhatsApp Direct Store
           </span>
           <span className="text-slate-200">
-            No Payment Gateway Needed • 100% Cash on Delivery &amp; Live Video Fabric Check
+            Free delivery over ₹799 • Cash on Delivery • Use code WELCOME200 for ₹200 off
           </span>
         </div>
         <div className="flex items-center gap-4">

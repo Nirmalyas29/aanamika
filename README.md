@@ -2,6 +2,14 @@
 
 Handloom storefront with WhatsApp ordering. React + Tailwind (built with esbuild), Vercel serverless API, Redis, and an admin panel at `/admin`.
 
+## Pages
+
+`/` home landing page, `/shop` all products with filters, `/category/<name>` and `/collection/<name>` landing pages
+(deals, best-sellers, new-arrivals, under-499/999/1999, silk-mark, wedding, festive, summer, winter, gifting),
+`/product/<slug>`, `/cart`, `/checkout` (address, summary, WhatsApp payment), `/offers` (coupons), `/wishlist`.
+Coupons and delivery fees live in `shared/pricing.js`; more products go in `shared/more-products.js` or the admin panel.
+If Redis already holds a catalogue, the admin panel's version is shown instead of these defaults.
+
 ## Structure
 
 ```

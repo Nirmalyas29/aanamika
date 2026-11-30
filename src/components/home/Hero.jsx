@@ -8,7 +8,7 @@ import { formatINR } from '../../utils/format.js';
 import { productOrderUrl } from '../../utils/whatsapp.js';
 
 export default function Hero() {
-  const { products, pincode } = useShop();
+  const { products, addItem } = useShop();
   const flagged = products.filter((p) => p.isBestSeller).slice(0, 4);
   const bestSellers = flagged.length ? flagged : products.slice(0, 4);
   const [index, setHeroIdx] = useState(0);
@@ -53,15 +53,12 @@ export default function Hero() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href={productOrderUrl(currentHeroProduct, pincode)}
-              target="_blank"
-              rel="noreferrer"
-              className="px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 shadow-lg transition"
+            <button
+              onClick={() => { addItem(currentHeroProduct); navigate('/checkout'); }}
+              className="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm inline-flex items-center gap-2 shadow-lg transition"
             >
-              <WhatsAppIcon monochrome className="w-5 h-5" />
-              <span>Order on WhatsApp</span>
-            </a>
+              <span>Buy Now</span>
+            </button>
             <button
               onClick={() => navigate(productPath(currentHeroProduct))}
               className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm inline-flex items-center gap-1.5 transition"
@@ -126,15 +123,12 @@ export default function Hero() {
                   </div>
                 </div>
 
-                <a
-                  href={productOrderUrl(item, pincode)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 w-full py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 text-[11px] font-extrabold flex items-center justify-center gap-1 transition"
+                <button
+                  onClick={() => addItem(item)}
+                  className="mt-2 w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold transition"
                 >
-                  <WhatsAppIcon monochrome className="w-3.5 h-3.5" />
-                  <span>Quick Order</span>
-                </a>
+                  Add to Cart
+                </button>
               </div>
             ))}
           </div>

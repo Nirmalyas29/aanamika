@@ -14,6 +14,12 @@ import TrackOrderModal from './components/modals/TrackOrderModal.jsx';
 import CompareModal from './components/modals/CompareModal.jsx';
 import SizeGuideModal from './components/modals/SizeGuideModal.jsx';
 import HomePage from './pages/HomePage.jsx';
+import ShopPage from './pages/ShopPage.jsx';
+import LandingPage from './pages/LandingPage.jsx';
+import CartPage from './pages/CartPage.jsx';
+import CheckoutPage from './pages/CheckoutPage.jsx';
+import OffersPage from './pages/OffersPage.jsx';
+import WishlistPage from './pages/WishlistPage.jsx';
 import ProductPage from './pages/ProductPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import AdminApp from './admin/AdminApp.jsx';
@@ -30,7 +36,7 @@ const MODALS = {
 function Layout() {
   const { products, loading } = useShop();
   const { modal } = useUI();
-  const { slug, isHome } = useRoute();
+  const { name, param, slug } = useRoute();
   const product = products.find((p) => p.slug === slug);
   const Modal = MODALS[modal];
 
@@ -44,13 +50,15 @@ function Layout() {
     <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A]">
       <TopBar />
       <Header />
-      {isHome ? (
-        <HomePage />
-      ) : product ? (
-        <ProductPage key={product.id} product={product} />
-      ) : (
-        <NotFoundPage loading={Boolean(slug) && loading} />
-      )}
+      {name === 'home' && <HomePage />}
+      {name === 'shop' && <ShopPage />}
+      {(name === 'category' || name === 'collection') && <LandingPage key={name + param} kind={name} param={param} />}
+      {name === 'cart' && <CartPage />}
+      {name === 'checkout' && <CheckoutPage />}
+      {name === 'offers' && <OffersPage />}
+      {name === 'wishlist' && <WishlistPage />}
+      {name === 'product' && (product ? <ProductPage key={product.id} product={product} /> : <NotFoundPage loading={loading} />)}
+      {name === 'notfound' && <NotFoundPage loading={false} />}
       <CompareBar />
       <Footer />
       <FloatingWidgets />

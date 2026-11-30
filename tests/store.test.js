@@ -37,6 +37,16 @@ test('pricing: bulk discount and coupon minimum', () => {
   assert.equal(priceBag([], 'FIRST100').total, 0);
 });
 
+test('pricing: new coupons, caps and delivery fee', () => {
+  const line = (price, qty = 1) => ({ price, mrp: price * 2, qty });
+  assert.equal(priceBag([line(5000)], 'SILK10').couponDiscount, 500, 'capped at 500');
+  assert.equal(priceBag([line(2000)], 'SILK10').couponDiscount, 0, 'below minimum');
+  assert.equal(priceBag([line(2000)], 'WINTER20').couponDiscount, 400);
+  assert.equal(priceBag([line(500)]).shipping, 49);
+  assert.equal(priceBag([line(500)]).total, 549);
+  assert.equal(priceBag([line(900)]).shipping, 0);
+});
+
 test('FAQ: pincode question is not answered as COD', () => {
   assert.match(faqReply('Do you deliver to my pincode?', '700156'), /26,000/);
   assert.match(faqReply('COD Available?', '700156'), /Cash on Delivery/);
@@ -44,7 +54,7 @@ test('FAQ: pincode question is not answered as COD', () => {
 
 test('without Redis: catalogue works, writes answer 503', async () => {
   delete process.env.UPSTASH_REDIS_REST_URL;
-  assert.equal((await call(productsApi, { method: 'GET' })).body.products.length, 8);
+  assert.equal((await call(productsApi, { method: 'GET' })).body.products.length, 58);
   assert.equal((await call(ordersApi, { method: 'POST', body: order })).code, 503);
 });
 

@@ -12,6 +12,14 @@ export function navigate(path) {
 
 export const productPath = (product) => `/product/${product.slug}`;
 
+const STATIC = { '/': 'home', '/shop': 'shop', '/cart': 'cart', '/checkout': 'checkout', '/offers': 'offers', '/wishlist': 'wishlist' };
+const DYNAMIC = [
+  [/^\/product\/([^/]+)\/?$/, 'product'],
+  [/^\/category\/([^/]+)\/?$/, 'category'],
+  [/^\/collection\/([^/]+)\/?$/, 'collection']
+];
+
+/** { name, param, slug (product pages), isHome } for the current address. */
 export function useRoute() {
   const [path, setPath] = useState(() => {
     // Keep old "#product/<slug>" links working.
@@ -24,6 +32,12 @@ export function useRoute() {
     window.addEventListener('popstate', onChange);
     return () => window.removeEventListener('popstate', onChange);
   }, []);
-  const match = path.match(/^\/product\/([^/]+)\/?$/);
-  return { slug: match?.[1] ?? null, isHome: path === '/' };
+  const clean = path.length > 1 ? path.replace(/\/$/, '') : path;
+  let name = STATIC[clean] ?? 'notfound';
+  let param = null;
+  for (const [re, routeName] of DYNAMIC) {
+    const m = clean.match(re);
+    if (m) [name, param] = [routeName, decodeURIComponent(m[1])];
+  }
+  return { name, param, slug: name === 'product' ? param : null, isHome: name === 'home' };
 }

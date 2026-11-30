@@ -21,7 +21,7 @@ export function FilterProvider({ children }) {
   /** Open the storefront with a fresh set of filters. */
   const browse = (patch = {}) => {
     setFilters({ ...DEFAULT_FILTERS, ...patch });
-    navigate('/');
+    navigate(Object.keys(patch).length ? '/shop' : '/');
   };
   return <FilterContext.Provider value={{ filters, setFilter, reset, browse }}>{children}</FilterContext.Provider>;
 }

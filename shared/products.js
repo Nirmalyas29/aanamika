@@ -1,5 +1,5 @@
 // Default catalogue. The API serves Redis data instead once the admin panel writes it.
-export const PRODUCTS = [
+const BASE_PRODUCTS = [
   {
     id: 'anm-101',
     slug: 'royal-kanjivaram-kataan-silk-saree',
@@ -273,3 +273,7 @@ export const PRODUCTS = [
     }
   }
 ];
+
+import { EXTRA_PRODUCTS } from './more-products.js';
+
+export const PRODUCTS = [...BASE_PRODUCTS, ...EXTRA_PRODUCTS];

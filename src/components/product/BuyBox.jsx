@@ -3,7 +3,8 @@ import { LuShoppingBag as ShoppingBag, LuShieldCheck as ShieldCheck, LuTruck as 
 import WhatsAppIcon from '../common/WhatsAppIcon.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
-import { MAX_QTY } from '../../../shared/pricing.js';
+import { MAX_QTY, couponList } from '../../../shared/pricing.js';
+import { navigate } from '../../hooks/useRoute.js';
 import { pincodeInfo } from '../../data/pincodes.js';
 import { productOrderUrl } from '../../utils/whatsapp.js';
 import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
@@ -71,28 +72,18 @@ export default function BuyBox({ product, color, size }) {
           </div>
         </div>
 
-        {/* Primary WhatsApp Order CTA */}
-        <a
-          href={productOrderUrl(product, pincode, qty, color, size)}
-          target="_blank"
-          rel="noreferrer"
-          className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition"
-        >
-          <WhatsAppIcon monochrome className="w-5 h-5" />
-          <span>Order Now on WhatsApp</span>
-        </a>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => { addItem(product, qty, color, size); openModal('bag'); }} className="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+            <ShoppingBag className="w-4 h-4 text-emerald-400" /><span>Add to Cart</span>
+          </button>
+          <button onClick={() => { addItem(product, qty, color, size); navigate('/checkout'); }} className="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition">Buy Now</button>
+        </div>
 
-        {/* Add to WhatsApp Bag */}
-        <button
-          onClick={() => {
-          addItem(product, qty, color, size);
-          openModal('bag');
-        }}
-          className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
-        >
-          <ShoppingBag className="w-4 h-4 text-emerald-400" />
-          <span>Add to WhatsApp Bag</span>
-        </button>
+        <div className="rounded-xl bg-white border border-slate-200 p-2.5 text-[11px] space-y-1">
+          <div className="font-extrabold text-slate-900">Available offers</div>
+          {couponList().slice(0, 3).map((c) => <div key={c.code} className="text-slate-600"><b className="text-emerald-700">{c.code}</b>: {c.desc}</div>)}
+          <button onClick={() => navigate('/offers')} className="text-blue-600 font-bold">View all coupons</button>
+        </div>
 
         {/* Live Video Fabric Check Button */}
         <a
