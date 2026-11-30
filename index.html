@@ -1,22 +1,41 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Aanamika অনামিকা — handwoven Cotton Jamdani and Bengal Resham Maslin Jamdani. Order on WhatsApp. No COD." />
-    <title>Aanamika অনামিকা — Bengal Handloom Jamdani</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root">
-      <p style="font-family:Georgia,serif;text-align:center;padding:4rem 1rem;color:#7A1520">
-        Aanamika অনামিকা — loading… If this message stays, run <code>npm run dev</code> and open the localhost link
-        (this page cannot be opened by double-clicking the file).
-      </p>
-    </div>
-    <noscript>Please enable JavaScript to view the Aanamika store.</noscript>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aanamika অনামিকা — handwoven Cotton Jamdani and Bengal Resham Maslin Jamdani. Order on WhatsApp. No COD." />
+  <title>Aanamika অনামিকা — Bengal Handloom Jamdani</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="root"><p class="boot">Aanamika অনামিকা — loading…</p></div>
+  <noscript>Please enable JavaScript to view the Aanamika store.</noscript>
+
+  <!-- Libraries (local copies, no internet needed) -->
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/htm.js"></script>
+
+  <!-- App: order matters (each file uses the ones above it) -->
+  <script src="js/core.js"></script>
+  <script src="js/config/site.js"></script>
+  <script src="js/data/categories.js"></script>
+  <script src="js/data/products.js"></script>
+  <script src="js/services/productService.js"></script>
+  <script src="js/utils/format.js"></script>
+  <script src="js/utils/whatsapp.js"></script>
+  <script src="js/utils/router.js"></script>
+  <script src="js/hooks/useAsync.js"></script>
+  <script src="js/hooks/useCatalogFilters.js"></script>
+  <script src="js/components/common.js"></script>
+  <script src="js/components/layout.js"></script>
+  <script src="js/components/catalog.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/shop.js"></script>
+  <script src="js/pages/product.js"></script>
+  <script src="js/app.js"></script>
+</body>
 </html>
