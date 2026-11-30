@@ -4,6 +4,12 @@ const text = (p) => `${p.title} ${p.fabric} ${p.weave} ${p.category}`;
 const match = (re) => (products) => products.filter((p) => re.test(text(p)));
 
 /** Landing-page collections. `pick` turns the catalogue into this collection's products. */
+/** Title and description of a collection, as written in admin > Site content (falls back to the built-in text). */
+export const collectionText = (content, key) => ({
+  title: content.collections[`${key}:title`] || COLLECTIONS[key].title,
+  sub: content.collections[`${key}:sub`] ?? COLLECTIONS[key].sub
+});
+
 export const COLLECTIONS = {
   deals: {
     title: 'Mega Deals: 50% Off & More',

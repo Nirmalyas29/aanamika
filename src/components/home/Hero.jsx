@@ -5,10 +5,11 @@ import TextileArt from '../common/TextileArt.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { navigate, productPath } from '../../hooks/useRoute.js';
 import { formatINR } from '../../utils/format.js';
-import { productOrderUrl } from '../../utils/whatsapp.js';
+import { useContent } from '../../context/ContentContext.jsx';
 
 export default function Hero() {
   const { products, addItem } = useShop();
+  const { hero } = useContent().content;
   const flagged = products.filter((p) => p.isBestSeller).slice(0, 4);
   const bestSellers = flagged.length ? flagged : products.slice(0, 4);
   const [index, setHeroIdx] = useState(0);
@@ -28,7 +29,7 @@ export default function Hero() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold">
               <Flame className="w-3.5 h-3.5" />
-              {currentHeroProduct.bestSellerRank || 'Featured'}
+              {currentHeroProduct.bestSellerRank || hero.fallbackBadge}
             </span>
           </div>
 
@@ -57,13 +58,13 @@ export default function Hero() {
               onClick={() => { addItem(currentHeroProduct); navigate('/checkout'); }}
               className="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm inline-flex items-center gap-2 shadow-lg transition"
             >
-              <span>Buy Now</span>
+              <span>{hero.buyNowLabel}</span>
             </button>
             <button
               onClick={() => navigate(productPath(currentHeroProduct))}
               className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm inline-flex items-center gap-1.5 transition"
             >
-              <span>View Product Page</span>
+              <span>{hero.viewLabel}</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
@@ -89,10 +90,10 @@ export default function Hero() {
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-                Current Best-Selling Weaves
+                {hero.panelTitle}
               </h2>
             </div>
-            <span className="text-[11px] text-emerald-300 font-semibold">Studio Picks</span>
+            <span className="text-[11px] text-emerald-300 font-semibold">{hero.panelTag}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -112,7 +113,7 @@ export default function Hero() {
                 >
                   <TextileArt pattern={item.pattern} palette={item.palette} image={item.image} alt={item.title} />
                   <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[10px] font-bold">
-                    #{idx + 1} Best Seller
+                    #{idx + 1} {hero.rankLabel}
                   </span>
                 </div>
 
@@ -127,7 +128,7 @@ export default function Hero() {
                   onClick={() => addItem(item)}
                   className="mt-2 w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold transition"
                 >
-                  Add to Cart
+                  {hero.addToCartLabel}
                 </button>
               </div>
             ))}

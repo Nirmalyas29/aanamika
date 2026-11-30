@@ -1,4 +1,5 @@
 import { HttpError, text } from './http.js';
+import { isDataImage, isValidDataImage } from '../../shared/image-data.js';
 
 const PATTERNS = ['banarasi', 'jamdani', 'kantha', 'chanderi', 'linen', 'kani', 'bedcover', 'dupatta'];
 const list = (value, max) => (Array.isArray(value) ? value : []).map((v) => text(v, 160)).filter(Boolean).slice(0, max);
@@ -27,7 +28,7 @@ export function validateProduct(input, existing, catalogue) {
         .map(([k, v]) => [text(k, 40), text(v, 160)])
         .filter(([k, v]) => k && v)
     ),
-    image: text(input.image, 500),
+    image: isDataImage(String(input.image ?? '').trim()) ? String(input.image).trim() : text(input.image, 500),
     pattern: PATTERNS.includes(input.pattern) ? input.pattern : 'banarasi',
     palette:
       Array.isArray(input.palette) && input.palette.length === 3 && input.palette.every((c) => /^#[0-9a-f]{6}$/i.test(c))
@@ -41,7 +42,9 @@ export function validateProduct(input, existing, catalogue) {
   if (!Number.isInteger(product.price) || product.price < 1) throw new HttpError(400, 'Price must be a whole number above 0');
   if (!Number.isInteger(product.mrp) || product.mrp < product.price) throw new HttpError(400, 'MRP must be at least the price');
   if (!product.colors.length || !product.sizes.length) throw new HttpError(400, 'Add at least one colour and one size');
-  if (product.image && !/^(https:\/\/|\/(?!\/))\S+$/.test(product.image)) {
+  if (isDataImage(product.image)) {
+    if (!isValidDataImage(product.image)) throw new HttpError(400, 'Uploaded photo must be a WebP under about 90 KB');
+  } else if (product.image && !/^(https:\/\/|\/(?!\/))\S+$/.test(product.image)) {
     throw new HttpError(400, 'Photo must be an https:// link or a /file in the public folder');
   }
 

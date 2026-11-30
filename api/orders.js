@@ -1,7 +1,8 @@
 import { route, requireRedis, readBody, rateLimit, text, HttpError } from './_lib/http.js';
 import { listProducts } from './_lib/repositories/products.js';
 import { nextOrderId, saveOrder } from './_lib/repositories/orders.js';
-import { priceBag, MAX_QTY } from '../shared/pricing.js';
+import { readContent } from './_lib/repositories/content.js';
+import { priceBag, rulesFrom, MAX_QTY } from '../shared/pricing.js';
 
 // Create only. There is deliberately no public GET: orders hold customer details.
 export default route({
@@ -41,7 +42,8 @@ export default route({
     });
 
     const coupon = text(body.coupon, 20).toUpperCase();
-    const totals = priceBag(items, coupon);
+    // Coupons, delivery fee and multi-piece savings come from the admin's saved rules.
+    const totals = priceBag(items, coupon, rulesFrom(await readContent()));
     const order = {
       orderId: await nextOrderId(),
       createdAt: new Date().toISOString(),

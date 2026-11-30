@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { LuTicket as Ticket, LuCircleCheck as Check } from 'react-icons/lu';
 import { couponList } from '../../../shared/pricing.js';
 import { useShop } from '../../context/ShopContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
 import { formatINR } from '../../utils/format.js';
 
 /** Flipkart-style offers panel: type a code or tap Apply on a listed coupon. */
 export default function CouponBox() {
   const { totals, appliedCoupon, applyCoupon, removeCoupon } = useShop();
+  const { rules } = useContent();
   const [code, setCode] = useState('');
   const [result, setResult] = useState(null);
   const apply = (value) => {
@@ -32,7 +34,7 @@ export default function CouponBox() {
       {result && <div className={`text-[11px] font-bold ${result.ok ? 'text-emerald-700' : 'text-rose-600'}`}>{result.message}</div>}
 
       <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
-        {couponList().map((c) => {
+        {couponList(rules).map((c) => {
           const on = appliedCoupon === c.code;
           const eligible = totals.subtotal >= c.min;
           return (

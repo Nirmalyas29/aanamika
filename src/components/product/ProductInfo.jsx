@@ -1,10 +1,13 @@
 import React from 'react';
 import { LuStar as Star, LuTag as Tag } from 'react-icons/lu';
 import { useUI } from '../../context/UIContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
 import { formatINR, formatDate, discountPercent } from '../../utils/format.js';
 
 export default function ProductInfo({ product, reviews, color, setColor, size, setSize }) {
   const { openModal } = useUI();
+  const { rules } = useContent();
+  const tiers = [...rules.bulkTiers].sort((a, b) => a.units - b.units);
 
   return (
     <div className="lg:col-span-4 flex flex-col gap-4">
@@ -105,23 +108,17 @@ export default function ProductInfo({ product, reviews, color, setColor, size, s
           <Tag className="w-3.5 h-3.5 text-blue-600" />
           <span>Multi-Piece &amp; Boutique Bulk Savings</span>
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+        <div className="grid gap-2 text-center text-[11px]" style={{ gridTemplateColumns: `repeat(${tiers.length + 1}, minmax(0, 1fr))` }}>
           <div className="p-2 rounded-lg bg-white border border-slate-200">
             <div className="font-bold text-slate-900">1 Unit</div>
             <div className="text-slate-600">{formatINR(product.price)}/pc</div>
           </div>
-          <div className="p-2 rounded-lg bg-white border border-blue-300">
-            <div className="font-bold text-blue-700">2–4 Units (10% Off)</div>
-            <div className="text-slate-800 font-semibold">
-              {formatINR(Math.round(product.price * 0.9))}/pc
+          {tiers.map((t, i) => (
+            <div key={t.units} className={`p-2 rounded-lg bg-white border ${i === 0 ? 'border-blue-300' : 'border-emerald-300'}`}>
+              <div className={`font-bold ${i === 0 ? 'text-blue-700' : 'text-emerald-700'}`}>{t.units}+ Units ({t.percent}% Off)</div>
+              <div className="text-slate-800 font-semibold">{formatINR(Math.round(product.price * (1 - t.percent / 100)))}/pc</div>
             </div>
-          </div>
-          <div className="p-2 rounded-lg bg-white border border-emerald-300">
-            <div className="font-bold text-emerald-700">5+ Units (18% Off)</div>
-            <div className="text-slate-800 font-semibold">
-              {formatINR(Math.round(product.price * 0.82))}/pc
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 

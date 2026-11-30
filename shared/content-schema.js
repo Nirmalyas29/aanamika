@@ -1,0 +1,356 @@
+// Describes every editable field. The admin editor draws its form from SCHEMA, and the server
+// uses normalizeContent() to check what is saved, so the two can never disagree.
+import { isDataImage, isValidDataImage } from './image-data.js';
+import { COLLECTION_KEYS, COLLECTION_TEXT, DEFAULT_CONTENT } from './content.js';
+
+export class ContentError extends Error {}
+
+const TONES = ['rose', 'amber', 'emerald', 'blue', 'indigo', 'fuchsia', 'slate'];
+const BANNER_TONES = ['blue', 'rose', 'emerald', 'amber', 'indigo', 'fuchsia', 'slate'];
+
+const text = (key, label, extra = {}) => ({ key, label, type: 'text', max: 200, ...extra });
+const area = (key, label, extra = {}) => ({ key, label, type: 'textarea', max: 800, rows: 3, ...extra });
+const link = (key, label, extra = {}) => ({
+  key, label, type: 'link', max: 300, placeholder: '/shop or https://…', ...extra
+});
+const image = (key, label, extra = {}) => ({
+  key, label, type: 'image', max: 400, placeholder: '/logo.webp or https://…', ...extra
+});
+const int = (key, label, extra = {}) => ({ key, label, type: 'int', min: 0, max: 1000000, ...extra });
+const list = (key, label, fields, extra = {}) => ({ key, label, type: 'list', fields, maxItems: 30, ...extra });
+const lines = (key, label, extra = {}) => ({ key, label, type: 'lines', max: 200, maxItems: 20, ...extra });
+
+export const SCHEMA = [
+  {
+    key: 'brand',
+    label: 'Brand & logo',
+    help: 'Photos are links: either a file you added to the public folder (like /logo.webp) or an https:// link.',
+    fields: [
+      text('name', 'Store name', { max: 60, required: true }),
+      text('badge', 'Small badge beside the name', { max: 20 }),
+      text('tagline', 'Tagline under the name', { max: 100 }),
+      image('logo', 'Logo image'),
+      image('favicon', 'Browser tab icon (favicon)')
+    ]
+  },
+  {
+    key: 'seo',
+    label: 'Page title & search description',
+    fields: [
+      text('title', 'Browser tab title', { max: 120, required: true }),
+      text('productTitleSuffix', 'Text after the product name on product pages', { max: 80 }),
+      area('description', 'Description shown on Google', { max: 300, rows: 2 })
+    ]
+  },
+  {
+    key: 'announcement',
+    label: 'Announcement bar',
+    help: 'A thin bar above the whole site. Leave the text empty to hide it.',
+    fields: [
+      text('text', 'Announcement text', { max: 160 }),
+      text('linkLabel', 'Link label (optional)', { max: 40 }),
+      link('link', 'Link (optional)')
+    ]
+  },
+  {
+    key: 'topbar',
+    label: 'Top bar',
+    fields: [
+      text('badge', 'Green badge text', { max: 40 }),
+      text('message', 'Offer line', { max: 200 }),
+      text('trackLabel', '"Track order" label', { max: 40 }),
+      text('chatLabel', '"Chat on WhatsApp" label', { max: 40 }),
+      area('chatMessage', 'Message sent when the customer taps chat', { rows: 2 })
+    ]
+  },
+  {
+    key: 'header',
+    label: 'Header & menu',
+    fields: [
+      text('searchPlaceholder', 'Search box hint', { max: 140 }),
+      text('searchButton', 'Search button label', { max: 20 }),
+      list('quickLinks', 'Quick links (right side of the category strip)', [
+        text('label', 'Label', { max: 30, required: true }),
+        link('link', 'Link', { required: true }),
+        { key: 'tone', label: 'Colour', type: 'select', options: TONES, default: 'blue' }
+      ], { itemLabel: 'label', maxItems: 8 })
+    ]
+  },
+  {
+    key: 'hero',
+    label: 'Home hero banner',
+    help: 'The big spotlight uses your best-seller products (tick "Best seller" on a product). These are its labels.',
+    fields: [
+      text('fallbackBadge', 'Badge when a product has no badge text', { max: 30 }),
+      text('buyNowLabel', 'Buy button', { max: 30 }),
+      text('viewLabel', 'View button', { max: 30 }),
+      text('panelTitle', 'Right panel heading', { max: 60 }),
+      text('panelTag', 'Right panel tag', { max: 30 }),
+      text('rankLabel', 'Label after #1, #2… on the cards', { max: 30 }),
+      text('addToCartLabel', 'Add to cart button', { max: 30 })
+    ]
+  },
+  {
+    key: 'home',
+    label: 'Home page',
+    fields: [
+      list('banners', 'Promo banners (shown under the hero)', [
+        text('title', 'Heading', { max: 80, required: true }),
+        area('text', 'Text', { max: 240, rows: 2 }),
+        text('buttonLabel', 'Button label', { max: 30 }),
+        link('link', 'Button link'),
+        image('image', 'Background image (optional)'),
+        { key: 'tone', label: 'Colour (when no image)', type: 'select', options: BANNER_TONES, default: 'blue' }
+      ], { itemLabel: 'title', maxItems: 6 }),
+      list('usps', 'Four highlights under the hero', [
+        text('title', 'Title', { max: 40, required: true }),
+        text('sub', 'Small text', { max: 60 })
+      ], { itemLabel: 'title', maxItems: 4 }),
+      text('categoriesTitle', '"Shop by category" heading', { max: 60 }),
+      text('couponsTitle', 'Coupons heading', { max: 60 }),
+      text('couponsLink', 'Coupons link label', { max: 30 }),
+      text('dealsTitle', 'Deals row heading', { max: 60 }),
+      text('dealsSubtitle', 'Deals row sub-heading', { max: 100 }),
+      text('moreTitle', '"More to love" heading', { max: 60 }),
+      text('loadMoreLabel', 'Load more button', { max: 30 }),
+      text('browseLabel', 'Browse button', { max: 30 }),
+      text('viewAllLabel', 'View all button', { max: 30 }),
+      text('reviewsTag', 'Tag under customer quotes', { max: 30 }),
+      list('reviews', 'Customer quotes', [
+        text('who', 'Name & city', { max: 60, required: true }),
+        area('text', 'Quote', { max: 300, rows: 2, required: true })
+      ], { itemLabel: 'who', maxItems: 9 }),
+      text('helpButton', 'Green help button', { max: 80 }),
+      area('helpMessage', 'Message sent from the help button', { rows: 2 })
+    ]
+  },
+  {
+    key: 'collections',
+    label: 'Collection & category pages',
+    help: 'Titles and descriptions of the deals, wedding, festive… pages. Use {category} and {freeDelivery} in the category sentence.',
+    fields: [
+      text('categorySubtitle', 'Sentence under every category page title', { max: 200 }),
+      ...COLLECTION_KEYS.flatMap((key) => [
+        text(`${key}:title`, `${COLLECTION_TEXT[key][0]} · title`, { max: 80, required: true }),
+        text(`${key}:sub`, `${COLLECTION_TEXT[key][0]} · description`, { max: 160 })
+      ])
+    ]
+  },
+  {
+    key: 'offers',
+    label: 'Offers page',
+    fields: [
+      text('title', 'Heading', { max: 60, required: true }),
+      area('intro', 'Intro (use {freeDelivery} for the free-delivery amount)', { max: 300, rows: 2 }),
+      text('multiTitle', 'Multi-piece box heading', { max: 80 }),
+      area('multiText', 'Multi-piece box text', { max: 300, rows: 2 })
+    ]
+  },
+  {
+    key: 'store',
+    label: 'Prices, delivery & coupons',
+    help: 'These rules are used by the shop and re-checked by the server on every order.',
+    fields: [
+      int('freeDeliveryMin', 'Free delivery from (₹)'),
+      int('deliveryFee', 'Delivery fee below that (₹)', { max: 10000 }),
+      list('bulkTiers', 'Multi-piece savings', [
+        int('units', 'Pieces (or more)', { min: 2, max: 500, default: 2 }),
+        int('percent', 'Discount %', { min: 1, max: 90, default: 10 })
+      ], { maxItems: 6, itemLabel: 'units' }),
+      list('coupons', 'Coupons', [
+        text('code', 'Code (letters & numbers)', { max: 20, required: true }),
+        { key: 'type', label: 'Type', type: 'select', options: ['flat', 'percent'], default: 'flat' },
+        int('value', 'Value (₹ for flat, % for percent)', { min: 1, max: 100000, default: 100 }),
+        int('cap', 'Max discount ₹ (percent type, 0 = none)', { max: 100000 }),
+        int('min', 'Minimum bag ₹', { max: 1000000 }),
+        text('title', 'Big label (e.g. ₹200 OFF)', { max: 30, required: true }),
+        text('desc', 'Description', { max: 160 })
+      ], { itemLabel: 'code', maxItems: 20 })
+    ]
+  },
+  {
+    key: 'contact',
+    label: 'WhatsApp & floating buttons',
+    fields: [
+      {
+        key: 'whatsapp', label: 'WhatsApp number (country code + number, digits only)', type: 'digits',
+        help: 'Leave empty to use the WHATSAPP_NUMBER set in Vercel.', placeholder: '919830000000'
+      },
+      text('floatingFaqLabel', 'FAQ button label', { max: 30 }),
+      text('floatingChatLabel', 'WhatsApp button label', { max: 30 }),
+      text('menuTitle', 'WhatsApp menu title', { max: 60 }),
+      text('menuStatus', 'WhatsApp menu status line', { max: 60 }),
+      list('menuItems', 'WhatsApp menu choices (use {pincode} in the message)', [
+        text('label', 'Button text', { max: 50, required: true }),
+        area('message', 'Message sent', { max: 300, rows: 2, required: true })
+      ], { itemLabel: 'label', maxItems: 8 })
+    ]
+  },
+  {
+    key: 'faq',
+    label: 'FAQ assistant',
+    help: 'The assistant answers with the first question whose keywords appear in what the customer types.',
+    fields: [
+      text('title', 'Window title', { max: 60 }),
+      text('subtitle', 'Window sub-title', { max: 80 }),
+      area('welcome', 'First message', { rows: 3 }),
+      lines('chips', 'Quick question buttons (one per line)', { max: 40, maxItems: 8 }),
+      text('deliveryKeywords', 'Delivery keywords (comma separated)', { max: 200 }),
+      area('deliveryReply', 'Delivery answer (use {pincode})', { rows: 3 }),
+      area('fallback', 'Answer when nothing matches', { rows: 3 }),
+      list('items', 'Questions & answers', [
+        text('q', 'Question', { max: 160, required: true }),
+        area('a', 'Answer', { max: 700, rows: 4, required: true }),
+        text('keywords', 'Keywords (comma separated)', { max: 200 })
+      ], { itemLabel: 'q', maxItems: 30 })
+    ]
+  },
+  {
+    key: 'footer',
+    label: 'Footer',
+    fields: [
+      list('trust', 'Four trust points', [
+        text('title', 'Title', { max: 60, required: true }),
+        area('text', 'Text', { max: 160, rows: 2 })
+      ], { itemLabel: 'title', maxItems: 4 }),
+      text('backToTop', 'Back to top label', { max: 30 }),
+      area('about', 'About text', { max: 500, rows: 4 }),
+      text('chatLabel', 'Chat button label', { max: 40 }),
+      area('chatMessage', 'Chat button message', { rows: 2 }),
+      text('shopHeading', 'Column 1 heading', { max: 40 }),
+      text('bestSellersLabel', 'Best sellers link', { max: 40 }),
+      text('careHeading', 'Column 2 heading', { max: 50 }),
+      text('trackLabel', 'Track order link', { max: 50 }),
+      text('faqLabel', 'FAQ link', { max: 50 }),
+      text('pincodeLabel', 'Pincode link', { max: 50 }),
+      text('policiesHeading', 'Column 3 heading', { max: 50 }),
+      lines('policies', 'Policy lines (one per line)', { max: 120, maxItems: 8 }),
+      text('studioHours', 'Studio hours line', { max: 120 }),
+      text('copyright', 'Copyright text (the year is added automatically)', { max: 120 }),
+      text('bottomTagline', 'Bottom right line', { max: 160 })
+    ]
+  }
+];
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const LINK = /^(https:\/\/|\/(?!\/)|tel:|mailto:|#)\S*$/;
+const IMAGE = /^(https:\/\/|\/(?!\/))\S*$/;
+
+function cleanValue(field, value, fallback, strict, where) {
+  const fail = (message) => {
+    if (strict) throw new ContentError(`${where}: ${message}`);
+    return fallback;
+  };
+  if (value === undefined) return fallback;
+
+  switch (field.type) {
+    case 'text':
+    case 'textarea': {
+      if (typeof value !== 'string' && typeof value !== 'number') return fail('must be text');
+      const clean = String(value).replace(/\r/g, '').trim();
+      const result = (field.type === 'text' ? clean.replace(/\s*\n\s*/g, ' ') : clean).slice(0, field.max);
+      return field.required && !result ? fail('cannot be empty') : result;
+    }
+    case 'link':
+    case 'image': {
+      const clean = String(value ?? '').trim();
+      if (!clean) return field.required ? fail('cannot be empty') : '';
+      if (field.type === 'image' && isDataImage(clean)) {
+        return isValidDataImage(clean) ? clean : fail('uploaded picture must be a WebP under about 90 KB');
+      }
+      if (clean.length > field.max) return fail('is too long');
+      if (!(field.type === 'link' ? LINK : IMAGE).test(clean)) {
+        return fail(field.type === 'link' ? 'must start with https://, / or #' : 'must be an https:// link or a /file in the public folder');
+      }
+      return clean;
+    }
+    case 'digits': {
+      const clean = String(value ?? '').replace(/\D/g, '');
+      if (clean && (clean.length < 10 || clean.length > 15)) return fail('needs country code + number (10 to 15 digits)');
+      return clean;
+    }
+    case 'int': {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < field.min || n > field.max) return fail(`must be a whole number from ${field.min} to ${field.max}`);
+      return n;
+    }
+    case 'select':
+      return field.options.includes(value) ? value : fail('is not an allowed choice');
+    case 'lines': {
+      if (!Array.isArray(value)) return fail('must be a list');
+      return value.map((v) => String(v ?? '').trim().slice(0, field.max)).filter(Boolean).slice(0, field.maxItems);
+    }
+    case 'list': {
+      if (!Array.isArray(value)) return fail('must be a list');
+      if (value.length > field.maxItems) return fail(`can have at most ${field.maxItems} entries`);
+      const items = [];
+      value.forEach((entry, index) => {
+        if (!isObject(entry)) {
+          fail('has an invalid entry');
+          return;
+        }
+        try {
+          items.push(
+            Object.fromEntries(
+              field.fields.map((sub) => [
+                sub.key,
+                cleanValue(sub, entry[sub.key], emptyFor(sub), true, `${where} #${index + 1} › ${sub.label}`)
+              ])
+            )
+          );
+        } catch (err) {
+          if (strict) throw err;
+        }
+      });
+      return items;
+    }
+    default:
+      return fallback;
+  }
+}
+
+function emptyFor(field) {
+  if (field.default !== undefined) return field.default;
+  if (field.type === 'int') return field.min ?? 0;
+  if (field.type === 'select') return field.options[0];
+  return '';
+}
+
+/** A fresh, empty entry for the "Add" button in the editor. */
+export const blankItem = (field) => Object.fromEntries(field.fields.map((sub) => [sub.key, emptyFor(sub)]));
+
+/**
+ * Turns anything into valid content. strict: throw ContentError on the first bad value (used when saving).
+ * Not strict: quietly use the default for anything broken (used when reading from the database).
+ */
+export function normalizeContent(input, { strict = false } = {}) {
+  const out = {};
+  for (const section of SCHEMA) {
+    const source = isObject(input?.[section.key]) ? input[section.key] : {};
+    out[section.key] = {};
+    for (const field of section.fields) {
+      out[section.key][field.key] = cleanValue(
+        field, source[field.key], DEFAULT_CONTENT[section.key][field.key], strict, `${section.label} › ${field.label}`
+      );
+    }
+  }
+
+  const seen = new Set();
+  out.store.coupons = out.store.coupons.flatMap((c) => {
+    const code = c.code.toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) {
+      if (strict) throw new ContentError(`Coupon code "${c.code}" must be 3 to 20 letters or numbers`);
+      return [];
+    }
+    if (seen.has(code)) {
+      if (strict) throw new ContentError(`Coupon code ${code} is used twice`);
+      return [];
+    }
+    seen.add(code);
+    return [{ ...c, code }];
+  });
+  if (strict && out.store.coupons.some((c) => c.type === 'percent' && c.value > 100)) {
+    throw new ContentError('A percent coupon cannot be above 100%');
+  }
+  return out;
+}

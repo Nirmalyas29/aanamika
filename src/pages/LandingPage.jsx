@@ -3,7 +3,10 @@ import ProductCard from '../components/catalog/ProductCard.jsx';
 import ProductRow from '../components/catalog/ProductRow.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 import { useShop } from '../context/ShopContext.jsx';
-import { COLLECTIONS } from '../data/collections.js';
+import { COLLECTIONS, collectionText } from '../data/collections.js';
+import { useContent } from '../context/ContentContext.jsx';
+import { fill } from '../utils/fill.js';
+import { formatINR } from '../utils/format.js';
 import { categoryBySlug, sortProducts, slugOf } from '../utils/catalog.js';
 import { navigate } from '../hooks/useRoute.js';
 
@@ -13,18 +16,19 @@ const SORTS = [['featured', 'Popular'], ['price-asc', 'Price: Low to High'], ['p
 /** Category and collection landing pages: banner, fabric tabs, sort tabs, product grid. */
 export default function LandingPage({ kind, param }) {
   const { products, loading } = useShop();
+  const { content, rules } = useContent();
   const [tab, setTab] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
 
   const page = useMemo(() => {
     if (kind === 'collection') {
       const c = COLLECTIONS[param];
-      return c && { title: c.title, sub: c.sub, tone: c.tone, items: c.pick(products), key: param };
+      return c && { ...collectionText(content, param), tone: c.tone, items: c.pick(products), key: param };
     }
     const cat = categoryBySlug(products, param);
     const idx = [...new Set(products.map((p) => p.category))].indexOf(cat);
-    return cat && { title: cat, sub: `Shop ${cat.toLowerCase()} direct from artisans, with free delivery over ₹799.`, tone: TONES[idx % TONES.length], items: products.filter((p) => p.category === cat), key: param };
-  }, [kind, param, products]);
+    return cat && { title: cat, sub: fill(content.collections.categorySubtitle, { category: cat.toLowerCase(), freeDelivery: formatINR(rules.freeDeliveryMin) }), tone: TONES[idx % TONES.length], items: products.filter((p) => p.category === cat), key: param };
+  }, [kind, param, products, content, rules]);
 
   if (!page) return <NotFoundPage loading={loading} />;
   const fabrics = ['All', ...new Set(page.items.map((p) => p.fabric))].slice(0, 9);
@@ -66,7 +70,7 @@ export default function LandingPage({ kind, param }) {
         <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {more.map(([k, c]) => (
             <button key={k} onClick={() => navigate(`/collection/${k}`)} className={`rounded-xl bg-gradient-to-r ${c.tone} text-white p-4 text-left`}>
-              <div className="text-sm font-extrabold">{c.title}</div><div className="text-[11px] text-white/80 mt-1 line-clamp-2">{c.sub}</div>
+              <div className="text-sm font-extrabold">{collectionText(content, k).title}</div><div className="text-[11px] text-white/80 mt-1 line-clamp-2">{collectionText(content, k).sub}</div>
             </button>
           ))}
         </section>

@@ -14,6 +14,7 @@ const post = (path, body) =>
 
 export const api = {
   getProducts: () => request('/api/products'),
+  getContent: () => request('/api/get-content'),
   createOrder: (payload) => post('/api/orders', payload),
   getReviews: (productId) => request(`/api/reviews?productId=${encodeURIComponent(productId)}`),
   createReview: (payload) => post('/api/reviews', payload)

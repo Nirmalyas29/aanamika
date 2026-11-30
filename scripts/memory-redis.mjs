@@ -5,6 +5,7 @@ export function useMemoryRedis() {
   const commands = {
     GET: (k) => db.get(k) ?? null,
     SET: (k, v) => (db.set(k, v), 'OK'),
+    DEL: (k) => Number(db.delete(k)),
     INCR: (k) => db.set(k, (db.get(k) || 0) + 1).get(k),
     EXPIRE: () => 1,
     HSET: (k, f, v) => (hash(k).set(f, v), 1),

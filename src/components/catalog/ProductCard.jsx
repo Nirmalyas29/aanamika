@@ -4,10 +4,9 @@ import TextileArt from '../common/TextileArt.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { navigate, productPath } from '../../hooks/useRoute.js';
 import { formatINR, discountPercent, ratingOf, reviewCountOf, stockLeft } from '../../utils/format.js';
-import { FREE_DELIVERY_MIN, DELIVERY_FEE } from '../../../shared/pricing.js';
 
 export default function ProductCard({ product, viewMode }) {
-  const { addItem, inCart, wishlist, toggleWishlist, compareIds, toggleCompare } = useShop();
+  const { addItem, inCart, wishlist, toggleWishlist, compareIds, toggleCompare, rules } = useShop();
   const discountPct = discountPercent(product);
   const isWishlisted = wishlist.includes(product.id);
   const isCompared = compareIds.includes(product.id);
@@ -70,7 +69,7 @@ export default function ProductCard({ product, viewMode }) {
             <span className="text-[11px] font-bold text-emerald-700">{discountPct}% off</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            {product.price >= FREE_DELIVERY_MIN ? <span className="font-semibold text-emerald-700">Free Delivery</span> : `+ ${formatINR(DELIVERY_FEE)} delivery`} • COD
+            {product.price >= rules.freeDeliveryMin ? <span className="font-semibold text-emerald-700">Free Delivery</span> : `+ ${formatINR(rules.deliveryFee)} delivery`} • COD
           </div>
           {left && <div className="text-[11px] font-bold text-rose-600 mt-1">Only {left} left</div>}
         </div>

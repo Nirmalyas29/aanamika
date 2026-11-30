@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { LuCopy as Copy } from 'react-icons/lu';
-import { couponList, FREE_DELIVERY_MIN } from '../../shared/pricing.js';
+import { couponList } from '../../shared/pricing.js';
+import { useContent } from '../context/ContentContext.jsx';
+import { fill } from '../utils/fill.js';
 import { useShop } from '../context/ShopContext.jsx';
 import { navigate } from '../hooks/useRoute.js';
 import { formatINR } from '../utils/format.js';
 
 export default function OffersPage() {
-  const { applyCoupon, totals } = useShop();
+  const { applyCoupon, totals, rules } = useShop();
+  const { offers } = useContent().content;
   const [note, setNote] = useState('');
   const use = (code) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -16,12 +19,12 @@ export default function OffersPage() {
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
       <div className="rounded-2xl bg-gradient-to-r from-fuchsia-700 to-orange-500 text-white p-6 sm:p-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold">Offers &amp; Coupons</h1>
-        <p className="text-sm mt-2 text-white/90">Stack multi-piece savings with a coupon. Delivery is free on orders over {formatINR(FREE_DELIVERY_MIN)}.</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold">{offers.title}</h1>
+        <p className="text-sm mt-2 text-white/90">{fill(offers.intro, { freeDelivery: formatINR(rules.freeDeliveryMin) })}</p>
       </div>
       {note && <div role="status" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800">{note}</div>}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {couponList().map((c) => (
+        {couponList(rules).map((c) => (
           <div key={c.code} className="bg-white rounded-2xl border border-dashed border-slate-300 p-4 flex flex-col gap-2">
             <div className="text-2xl font-extrabold text-emerald-700">{c.title}</div>
             <p className="text-xs text-slate-600 flex-1">{c.desc}</p>
@@ -33,8 +36,8 @@ export default function OffersPage() {
         ))}
       </div>
       <div className="bg-white rounded-2xl border border-slate-200 p-5 text-sm">
-        <h2 className="font-extrabold mb-2">Multi-piece savings (automatic)</h2>
-        <p className="text-slate-600">Buy 2 or more pieces and save 10%; buy 5 or more and save 18%. Applied before your coupon.</p>
+        <h2 className="font-extrabold mb-2">{offers.multiTitle}</h2>
+        <p className="text-slate-600">{offers.multiText}</p>
         <button onClick={() => navigate(totals.units ? '/cart' : '/shop')} className="mt-4 px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">{totals.units ? 'Go to cart' : 'Start shopping'}</button>
       </div>
     </main>

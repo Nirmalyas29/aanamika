@@ -1,10 +1,9 @@
 import React from 'react';
 import { useShop } from '../../context/ShopContext.jsx';
 import { formatINR } from '../../utils/format.js';
-import { FREE_DELIVERY_MIN } from '../../../shared/pricing.js';
 
 export default function PriceDetails() {
-  const { totals, appliedCoupon } = useShop();
+  const { totals, appliedCoupon, rules } = useShop();
   const productDiscount = totals.mrpTotal - totals.subtotal;
   const row = 'flex justify-between';
   return (
@@ -19,7 +18,7 @@ export default function PriceDetails() {
       </div>
       <div className="py-3 flex justify-between font-extrabold text-base border-b border-dashed border-slate-300"><span>Total Amount</span><span>{formatINR(totals.total)}</span></div>
       <div className="pt-3 text-xs font-bold text-emerald-700">You will save {formatINR(totals.savings)} on this order</div>
-      {totals.shipping > 0 && <div className="mt-1 text-[11px] text-slate-500">Add {formatINR(FREE_DELIVERY_MIN - (totals.total - totals.shipping))} more for free delivery</div>}
+      {totals.shipping > 0 && <div className="mt-1 text-[11px] text-slate-500">Add {formatINR(rules.freeDeliveryMin - (totals.total - totals.shipping))} more for free delivery</div>}
     </div>
   );
 }

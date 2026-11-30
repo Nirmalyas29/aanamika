@@ -6,7 +6,9 @@ import ProductRow from '../components/catalog/ProductRow.jsx';
 import TextileArt from '../components/common/TextileArt.jsx';
 import WhatsAppIcon from '../components/common/WhatsAppIcon.jsx';
 import { useShop } from '../context/ShopContext.jsx';
-import { COLLECTIONS } from '../data/collections.js';
+import { COLLECTIONS, collectionText } from '../data/collections.js';
+import { BANNER_TONES } from '../data/tones.js';
+import { useContent } from '../context/ContentContext.jsx';
 import { couponList } from '../../shared/pricing.js';
 import { navigate } from '../hooks/useRoute.js';
 import { slugOf } from '../utils/catalog.js';
@@ -14,8 +16,7 @@ import { buildWhatsAppUrl } from '../utils/whatsapp.js';
 
 const TABS = [['best-sellers', 'Top Picks'], ['new-arrivals', 'New Arrivals'], ['deals', 'Hot Deals'], ['under-999', 'Under ₹999'], ['silk-mark', 'Silk Mark']];
 const TILES = ['wedding', 'festive', 'summer', 'winter', 'gifting', 'under-499'];
-const USPS = [[Truck, 'Free Delivery', 'On orders over ₹799'], [Cash, 'Cash on Delivery', 'Pay when it arrives'], [Return, '7-Day Exchange', 'Easy size & colour swaps'], [Shield, 'Silk Mark & Handloom', 'Authenticity guaranteed']];
-const REVIEWS = [['Priya S., Kolkata', 'The Dhakai Jamdani was exactly like the video call. Light, soft and true to colour.'], ['Anita R., Pune', 'Ordered for a wedding, arrived in 4 days. The Banarasi zari work is beautiful.'], ['Meera D., Delhi', 'COD plus WhatsApp confirmation made me comfortable ordering for the first time.']];
+const USP_ICONS = [Truck, Cash, Return, Shield];
 
 function useCountdown() {
   const left = () => { const n = new Date(); const end = new Date(n); end.setHours(23, 59, 59, 999); return Math.max(0, Math.floor((end - n) / 1000)); };
@@ -26,6 +27,8 @@ function useCountdown() {
 
 export default function HomePage() {
   const { products } = useShop();
+  const { content, rules } = useContent();
+  const { home } = content;
   const [tab, setTab] = useState(TABS[0][0]);
   const [limit, setLimit] = useState(12);
   const [copied, setCopied] = useState('');
@@ -39,16 +42,41 @@ export default function HomePage() {
     <main className="flex-1">
       <Hero />
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        {home.banners.map((b) => (
+          <section
+            key={b.title}
+            style={b.image ? { backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.75), rgba(15,23,42,.2)), url(${b.image})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+            className={`rounded-2xl text-white p-6 sm:p-8 ${b.image ? '' : `bg-gradient-to-r ${BANNER_TONES[b.tone] ?? BANNER_TONES.blue}`}`}
+          >
+            <h2 className="text-xl sm:text-3xl font-extrabold">{b.title}</h2>
+            {b.text && <p className="text-sm mt-2 max-w-2xl text-white/90">{b.text}</p>}
+            {b.buttonLabel && b.link && (
+              <a
+                href={b.link}
+                onClick={b.link.startsWith('/') ? (e) => { e.preventDefault(); navigate(b.link); } : undefined}
+                target={b.link.startsWith('/') || b.link.startsWith('#') ? undefined : '_blank'}
+                rel="noreferrer"
+                className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold"
+              >
+                {b.buttonLabel}
+              </a>
+            )}
+          </section>
+        ))}
+
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {USPS.map(([Icon, title, sub]) => (
+          {home.usps.map(({ title, sub }, i) => {
+            const Icon = USP_ICONS[i % USP_ICONS.length];
+            return (
             <div key={title} className="bg-white rounded-xl border border-slate-200 p-3 flex items-center gap-3">
               <Icon className="w-6 h-6 text-blue-600 shrink-0" /><div><div className="text-xs font-extrabold">{title}</div><div className="text-[11px] text-slate-500">{sub}</div></div>
             </div>
-          ))}
+            );
+          })}
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-          <h2 className="text-base sm:text-lg font-extrabold mb-4">Shop by Category</h2>
+          <h2 className="text-base sm:text-lg font-extrabold mb-4">{home.categoriesTitle}</h2>
           <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
             {categories.map((cat) => {
               const first = products.find((p) => p.category === cat);
@@ -63,9 +91,9 @@ export default function HomePage() {
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-          <div className="flex items-center justify-between mb-3"><h2 className="text-base sm:text-lg font-extrabold">Coupons for You</h2><button onClick={() => navigate('/offers')} className="text-xs font-bold text-blue-600">All offers</button></div>
+          <div className="flex items-center justify-between mb-3"><h2 className="text-base sm:text-lg font-extrabold">{home.couponsTitle}</h2><button onClick={() => navigate('/offers')} className="text-xs font-bold text-blue-600">{home.couponsLink}</button></div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar">
-            {couponList().slice(0, 6).map((c) => (
+            {couponList(rules).slice(0, 6).map((c) => (
               <div key={c.code} className="shrink-0 w-60 rounded-xl border border-dashed border-slate-300 p-3 bg-slate-50">
                 <div className="text-lg font-extrabold text-emerald-700">{c.title}</div>
                 <p className="text-[11px] text-slate-600 h-8">{c.desc}</p>
@@ -75,12 +103,12 @@ export default function HomePage() {
           </div>
         </section>
 
-        <ProductRow title="Deals of the Day" subtitle="Biggest discounts, ending tonight" products={pick('deals')} to="/collection/deals" right={<span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold"><Timer className="w-3.5 h-3.5" />{clock}</span>} />
+        <ProductRow title={home.dealsTitle} subtitle={home.dealsSubtitle} products={pick('deals')} to="/collection/deals" right={<span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold"><Timer className="w-3.5 h-3.5" />{clock}</span>} />
 
         <section className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {TILES.map((k) => (
             <button key={k} onClick={() => navigate(`/collection/${k}`)} className={`rounded-2xl bg-gradient-to-br ${COLLECTIONS[k].tone} text-white p-5 text-left min-h-[110px] hover:shadow-lg transition`}>
-              <div className="text-sm sm:text-lg font-extrabold">{COLLECTIONS[k].title}</div><div className="text-[11px] sm:text-xs text-white/85 mt-1 line-clamp-2">{COLLECTIONS[k].sub}</div>
+              <div className="text-sm sm:text-lg font-extrabold">{collectionText(content, k).title}</div><div className="text-[11px] sm:text-xs text-white/85 mt-1 line-clamp-2">{collectionText(content, k).sub}</div>
             </button>
           ))}
         </section>
@@ -92,7 +120,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{tabbed.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-          <div className="text-center mt-5"><button onClick={() => navigate(`/collection/${tab}`)} className="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">View all</button></div>
+          <div className="text-center mt-5"><button onClick={() => navigate(`/collection/${tab}`)} className="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">{home.viewAllLabel}</button></div>
         </section>
 
         {categories.slice(0, 6).map((cat) => (
@@ -100,20 +128,20 @@ export default function HomePage() {
         ))}
 
         <section className="grid md:grid-cols-3 gap-3">
-          {REVIEWS.map(([who, text]) => (
-            <figure key={who} className="bg-white rounded-2xl border border-slate-200 p-4"><blockquote className="text-sm text-slate-700">“{text}”</blockquote><figcaption className="text-xs font-bold mt-3">{who} • Verified buyer</figcaption></figure>
+          {home.reviews.map(({ who, text }) => (
+            <figure key={who} className="bg-white rounded-2xl border border-slate-200 p-4"><blockquote className="text-sm text-slate-700">“{text}”</blockquote><figcaption className="text-xs font-bold mt-3">{who} • {home.reviewsTag}</figcaption></figure>
           ))}
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-          <h2 className="text-base sm:text-lg font-extrabold mb-4">More to Love</h2>
+          <h2 className="text-base sm:text-lg font-extrabold mb-4">{home.moreTitle}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{products.slice(0, limit).map((p) => <ProductCard key={p.id} product={p} />)}</div>
           <div className="text-center mt-6">
-            {limit < products.length ? <button onClick={() => setLimit((n) => n + 12)} className="px-8 py-3 rounded-xl border border-slate-300 font-bold text-sm hover:border-slate-900">Load more</button> : <button onClick={() => navigate('/shop')} className="px-8 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm">Browse with filters</button>}
+            {limit < products.length ? <button onClick={() => setLimit((n) => n + 12)} className="px-8 py-3 rounded-xl border border-slate-300 font-bold text-sm hover:border-slate-900">{home.loadMoreLabel}</button> : <button onClick={() => navigate('/shop')} className="px-8 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm">{home.browseLabel}</button>}
           </div>
         </section>
 
-        <a href={buildWhatsAppUrl('Namaste Aanamika! I would like help choosing a handloom piece.')} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-slate-950 font-extrabold text-sm py-4"><WhatsAppIcon monochrome className="w-5 h-5" /> Need help choosing? Chat with us on WhatsApp</a>
+        <a href={buildWhatsAppUrl(home.helpMessage)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-slate-950 font-extrabold text-sm py-4"><WhatsAppIcon monochrome className="w-5 h-5" /> {home.helpButton}</a>
       </div>
     </main>
   );

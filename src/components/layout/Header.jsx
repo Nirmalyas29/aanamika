@@ -3,6 +3,8 @@ import { LuSearch as Search, LuShoppingBag as ShoppingBag, LuHeart as Heart, LuM
 import BrandLogo from '../common/BrandLogo.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
+import { LINK_TONES } from '../../data/tones.js';
 import { navigate, useRoute } from '../../hooks/useRoute.js';
 import { categoryCounts, filterProducts, slugOf } from '../../utils/catalog.js';
 import { pincodeInfo } from '../../data/pincodes.js';
@@ -12,6 +14,7 @@ import { productPath } from '../../hooks/useRoute.js';
 export default function Header() {
   const { products, totals, wishlist, orders, pincode } = useShop();
   const { openModal } = useUI();
+  const { header } = useContent().content;
   const { filters, setFilter, browse } = useFilters();
   const { name } = useRoute();
   const isShop = name === 'shop';
@@ -54,7 +57,7 @@ export default function Header() {
                 setFilter('search', e.target.value);
                 if (!isShop) navigate('/shop');
               }}
-              placeholder="Search Silk Mark Banarasi, Dhakai Jamdani, Nakshi Kantha, Kurtas..."
+              placeholder={header.searchPlaceholder}
               aria-label="Search products"
               onFocus={() => setFocus(true)}
               onBlur={() => setTimeout(() => setFocus(false), 150)}
@@ -75,7 +78,7 @@ export default function Header() {
               }}
               className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 transition shrink-0"
             >
-              Search
+              {header.searchButton}
             </button>
           </div>
           {focus && suggestions.length > 0 && (
@@ -138,20 +141,18 @@ export default function Header() {
             ))}
           </div>
           <div className="hidden lg:flex items-center gap-3 shrink-0 text-[11px]">
-            <button onClick={() => navigate('/collection/deals')} className="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">Deals</button>
-            <button onClick={() => navigate('/offers')} className="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">Coupons</button>
-            <button
-              onClick={() => navigate('/collection/under-999')}
-              className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
-            >
-              Under ₹999
-            </button>
-            <button
-              onClick={() => navigate('/collection/silk-mark')}
-              className="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
-            >
-              Silk Mark Certified
-            </button>
+            {header.quickLinks.map((q) => (
+              <a
+                key={q.label + q.link}
+                href={q.link}
+                onClick={q.link.startsWith('/') ? (e) => { e.preventDefault(); navigate(q.link); } : undefined}
+                target={q.link.startsWith('/') || q.link.startsWith('#') ? undefined : '_blank'}
+                rel="noreferrer"
+                className={`px-2.5 py-1 rounded-md border transition ${LINK_TONES[q.tone] ?? LINK_TONES.blue}`}
+              >
+                {q.label}
+              </a>
+            ))}
           </div>
         </div>
       </div>

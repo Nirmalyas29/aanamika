@@ -4,9 +4,11 @@ import LoginForm from './LoginForm.jsx';
 import OrdersPanel from './OrdersPanel.jsx';
 import ProductsPanel from './ProductsPanel.jsx';
 import ReviewsPanel from './ReviewsPanel.jsx';
+import ContentPanel from './ContentPanel.jsx';
 import { button, primary } from './ui.js';
 
-const TABS = { Orders: OrdersPanel, Products: ProductsPanel, Reviews: ReviewsPanel };
+const TABS = { Orders: OrdersPanel, Products: ProductsPanel, Reviews: ReviewsPanel, 'Site content': ContentPanel };
+const KEEP_MOUNTED = 'Site content'; // stays loaded while hidden, so unsaved edits survive a tab switch
 
 export default function AdminApp() {
   const [session, setSession] = useState(undefined); // undefined: checking, null: logged out
@@ -54,7 +56,10 @@ export default function AdminApp() {
             stored orders or reviews.
           </p>
         )}
-        <Panel database={session.database} onExpired={expired} />
+        {tab !== KEEP_MOUNTED && <Panel database={session.database} onExpired={expired} />}
+        <div hidden={tab !== KEEP_MOUNTED}>
+          <ContentPanel database={session.database} onExpired={expired} />
+        </div>
       </main>
     </div>
   );

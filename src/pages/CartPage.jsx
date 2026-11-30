@@ -11,7 +11,7 @@ import { pincodeInfo } from '../data/pincodes.js';
 import { formatINR, discountPercent } from '../utils/format.js';
 
 export default function CartPage() {
-  const { lines, products, totals, changeQty, removeItem, saveForLater, pincode, wishlist, addItem, toggleWishlist } = useShop();
+  const { lines, products, totals, changeQty, removeItem, saveForLater, pincode, wishlist, addItem, toggleWishlist, rules } = useShop();
   const { openModal } = useUI();
   const delivery = pincodeInfo(pincode);
   const saved = products.filter((p) => wishlist.includes(p.id));
@@ -50,7 +50,7 @@ export default function CartPage() {
                         <span className="text-xs font-bold text-emerald-700">{discountPercent(item)}% off</span>
                       </div>
                     </div>
-                    <div className="hidden sm:block text-xs text-slate-600 text-right shrink-0">Delivery {delivery.eta}<div className="text-emerald-700 font-semibold">Free over ₹799</div></div>
+                    <div className="hidden sm:block text-xs text-slate-600 text-right shrink-0">Delivery {delivery.eta}<div className="text-emerald-700 font-semibold">Free over {formatINR(rules.freeDeliveryMin)}</div></div>
                   </div>
                   <div className="flex flex-wrap items-center gap-4 mt-3 text-xs font-bold">
                     <div className="flex items-center gap-2">

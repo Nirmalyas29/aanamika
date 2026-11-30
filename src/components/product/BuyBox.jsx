@@ -10,7 +10,7 @@ import { productOrderUrl } from '../../utils/whatsapp.js';
 import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
 
 export default function BuyBox({ product, color, size }) {
-  const { addItem, pincode } = useShop();
+  const { addItem, pincode, rules } = useShop();
   const { openModal } = useUI();
   const [qty, setQty] = useState(1);
   const [copied, setCopied] = useState(false);
@@ -81,7 +81,7 @@ export default function BuyBox({ product, color, size }) {
 
         <div className="rounded-xl bg-white border border-slate-200 p-2.5 text-[11px] space-y-1">
           <div className="font-extrabold text-slate-900">Available offers</div>
-          {couponList().slice(0, 3).map((c) => <div key={c.code} className="text-slate-600"><b className="text-emerald-700">{c.code}</b>: {c.desc}</div>)}
+          {couponList(rules).slice(0, 3).map((c) => <div key={c.code} className="text-slate-600"><b className="text-emerald-700">{c.code}</b>: {c.desc}</div>)}
           <button onClick={() => navigate('/offers')} className="text-blue-600 font-bold">View all coupons</button>
         </div>
 

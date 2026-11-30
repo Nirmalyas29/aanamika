@@ -7,60 +7,46 @@ import { useUI } from '../../context/UIContext.jsx';
 import { categoryCounts } from '../../utils/catalog.js';
 import { useFilters } from '../../context/FilterContext.jsx';
 import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
+import { useContent } from '../../context/ContentContext.jsx';
+
+// Icon and colour for each of the four trust points, in order.
+const TRUST_ICONS = [
+  [null, ''],
+  [Truck, 'bg-blue-600/20 text-blue-400'],
+  [Video, 'bg-emerald-600/20 text-emerald-400'],
+  [Award, 'bg-amber-500/20 text-amber-400']
+];
 
 export default function Footer() {
   const { products } = useShop();
   const { openModal, setWidget } = useUI();
   const { browse } = useFilters();
   const categories = categoryCounts(products);
+  const { footer } = useContent().content;
 
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-12">
       {/* Trust Value Strip */}
       <div className="border-b border-slate-800 bg-slate-900/70">
         <div className="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="flex items-start gap-3">
-            <WhatsAppIcon className="w-8 h-8 shrink-0" />
-            <div>
-              <div className="text-xs font-extrabold text-white">100% WhatsApp Verified Ordering</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                No payment gateway friction. Confirm directly with our Kolkata studio team.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0">
-              <Truck className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Cash on Delivery Across India</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                26,000+ serviceable pincodes with doorstep inspection &amp; tracking.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <Video className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Live Daylight Fabric Video</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Preview weave texture, pallu &amp; border on WhatsApp video before shipping.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Silk Mark &amp; Artisan Direct</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Certified pure Kataan, Tussar, Jamdani &amp; Nakshi Kantha clusters.
-              </p>
-            </div>
-          </div>
+          {footer.trust.map((item, i) => {
+            const [Icon, tone] = TRUST_ICONS[i % TRUST_ICONS.length];
+            return (
+              <div key={item.title + i} className="flex items-start gap-3">
+                {Icon ? (
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tone}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                ) : (
+                  <WhatsAppIcon className="w-8 h-8 shrink-0" />
+                )}
+                <div>
+                  <div className="text-xs font-extrabold text-white">{item.title}</div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{item.text}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -70,7 +56,7 @@ export default function Footer() {
         className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 border-b border-slate-800 transition"
       >
         <ArrowUp className="w-3.5 h-3.5" />
-        <span>Back to Top</span>
+        <span>{footer.backToTop}</span>
       </button>
 
       {/* Main 4-Column Footer */}
@@ -80,22 +66,22 @@ export default function Footer() {
             <BrandLogo size="sm" showTagline={false} />
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Aanamika connects discerning wardrobes directly with master handloom weavers across Varanasi, Shantipur, Santiniketan, and Chanderi—backed by personal WhatsApp concierge care.
+            {footer.about}
           </p>
           <a
-            href={buildWhatsAppUrl('Namaste Aanamika! I visited your online store and have an enquiry.')}
+            href={buildWhatsAppUrl(footer.chatMessage)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 text-xs font-extrabold transition"
           >
             <WhatsAppIcon monochrome className="w-4 h-4" />
-            <span>Chat on WhatsApp</span>
+            <span>{footer.chatLabel}</span>
           </a>
         </div>
 
         <div>
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">
-            Shop Collections
+            {footer.shopHeading}
           </h4>
           <ul className="space-y-2 text-xs text-slate-400">
             {categories
@@ -112,7 +98,7 @@ export default function Footer() {
                 onClick={() => browse({ onlyBestSellers: true })}
                 className="hover:text-white transition"
               >
-                Current Best Sellers
+                {footer.bestSellersLabel}
               </button>
             </li>
           </ul>
@@ -120,22 +106,22 @@ export default function Footer() {
 
         <div>
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">
-            Customer Care &amp; Orders
+            {footer.careHeading}
           </h4>
           <ul className="space-y-2 text-xs text-slate-400">
             <li>
               <button onClick={() => openModal('track')} className="hover:text-white transition">
-                Track My WhatsApp Order ID
+                {footer.trackLabel}
               </button>
             </li>
             <li>
               <button onClick={() => setWidget('faq')} className="hover:text-white transition">
-                Open FAQ Help Assistant
+                {footer.faqLabel}
               </button>
             </li>
             <li>
               <button onClick={() => openModal('pincode')} className="hover:text-white transition">
-                Check Pincode COD Eligibility
+                {footer.pincodeLabel}
               </button>
             </li>
           </ul>
@@ -143,15 +129,11 @@ export default function Footer() {
 
         <div>
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">
-            Boutique Studio &amp; Policies
+            {footer.policiesHeading}
           </h4>
           <ul className="space-y-2 text-xs text-slate-400">
-            <li>7-Day Hassle-Free Exchange &amp; Return</li>
-            <li>Silk Mark &amp; Handloom Authenticity Guarantee</li>
-            <li>Wholesale &amp; Boutique Reseller Desk (Up to 18% Off)</li>
-            <li className="pt-1 text-slate-300 font-medium">
-              Studio Hours: Mon–Sun, 10:00 AM – 9:00 PM IST
-            </li>
+            {footer.policies.map((line) => <li key={line}>{line}</li>)}
+            {footer.studioHours && <li className="pt-1 text-slate-300 font-medium">{footer.studioHours}</li>}
           </ul>
         </div>
       </div>
@@ -159,9 +141,9 @@ export default function Footer() {
       {/* Bottom Copyright Bar */}
       <div className="border-t border-slate-800 py-4 px-4 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>© {new Date().getFullYear()} Aanamika Handloom &amp; Handcraft. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {footer.copyright}</span>
           <span className="text-slate-400 font-medium">
-            Zero Payment Gateway • WhatsApp Direct Checkout • Cash on Delivery Available
+            {footer.bottomTagline}
           </span>
         </div>
       </div>

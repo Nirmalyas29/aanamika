@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { button, card, input, primary } from './ui.js';
+import ImagePicker from './ImagePicker.jsx';
+import { isDataImage } from '../../shared/image-data.js';
 
 const lines = (value) => value.split('\n').map((v) => v.trim()).filter(Boolean);
 
@@ -18,7 +20,7 @@ const toForm = (p) => ({
 const TEXT_FIELDS = [
   ['title', 'Title'], ['sku', 'SKU'], ['category', 'Category'], ['fabric', 'Fabric'], ['weave', 'Weave'],
   ['price', 'Selling price (₹)', 'number'], ['mrp', 'MRP (₹)', 'number'],
-  ['image', 'Photo link (https://… or /photo.jpg)'], ['bestSellerRank', 'Badge text (optional)']
+  ['bestSellerRank', 'Badge text (optional)']
 ];
 const AREAS = [
   ['description', 'Description'], ['colors', 'Colours (one per line)'], ['sizes', 'Sizes (one per line)'],
@@ -60,13 +62,24 @@ export default function ProductForm({ product, categories, error, onSave, onCanc
             <input
               type={type}
               min={type === 'number' ? 1 : undefined}
-              required={!['image', 'bestSellerRank'].includes(key)}
+              required={key !== 'bestSellerRank'}
               list={key === 'category' ? 'categories' : undefined}
               className={input}
               {...bind(key)}
             />
           </label>
         ))}
+      </div>
+      <div className="text-xs font-bold text-slate-700 space-y-1">
+        <span>Product photo (JPG/PNG is converted to a small WebP)</span>
+        <ImagePicker value={form.image} onChange={(image) => setForm({ ...form, image })} />
+        <input
+          type="text"
+          placeholder={isDataImage(form.image) ? 'Uploaded picture' : 'or paste a link: https://… or /photo.webp'}
+          value={isDataImage(form.image) ? '' : form.image}
+          onChange={(e) => setForm({ ...form, image: e.target.value })}
+          className={input}
+        />
       </div>
       <datalist id="categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
       {AREAS.map(([key, label]) => (

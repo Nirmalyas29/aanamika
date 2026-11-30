@@ -2,7 +2,9 @@ import React, { useEffect } from 'react';
 import { ShopProvider, useShop } from './context/ShopContext.jsx';
 import { UIProvider, useUI } from './context/UIContext.jsx';
 import { FilterProvider } from './context/FilterContext.jsx';
+import { ContentProvider, useContent } from './context/ContentContext.jsx';
 import { useRoute } from './hooks/useRoute.js';
+import Announcement from './components/layout/Announcement.jsx';
 import TopBar from './components/layout/TopBar.jsx';
 import Header from './components/layout/Header.jsx';
 import Footer from './components/layout/Footer.jsx';
@@ -36,18 +38,20 @@ const MODALS = {
 function Layout() {
   const { products, loading } = useShop();
   const { modal } = useUI();
+  const { seo } = useContent().content;
   const { name, param, slug } = useRoute();
   const product = products.find((p) => p.slug === slug);
   const Modal = MODALS[modal];
 
   useEffect(() => {
     document.title = product
-      ? `${product.title} (${formatINR(product.price)}) — Aanamika WhatsApp Store`
-      : 'Aanamika | Authentic Handloom & Boutique Marketplace — Order on WhatsApp';
-  }, [product]);
+      ? `${product.title} (${formatINR(product.price)}) ${seo.productTitleSuffix}`.trim()
+      : seo.title;
+  }, [product, seo]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A]">
+      <Announcement />
       <TopBar />
       <Header />
       {name === 'home' && <HomePage />}
@@ -70,12 +74,14 @@ function Layout() {
 export default function App() {
   if (/^\/admin(\/|$)/.test(window.location.pathname)) return <AdminApp />;
   return (
-    <ShopProvider>
-      <UIProvider>
-        <FilterProvider>
-          <Layout />
-        </FilterProvider>
-      </UIProvider>
-    </ShopProvider>
+    <ContentProvider>
+      <ShopProvider>
+        <UIProvider>
+          <FilterProvider>
+            <Layout />
+          </FilterProvider>
+        </UIProvider>
+      </ShopProvider>
+    </ContentProvider>
   );
 }

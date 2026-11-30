@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { useProducts } from '../hooks/useProducts.js';
-import { priceBag, COUPONS, MAX_QTY } from '../../shared/pricing.js';
+import { priceBag, findCoupon, MAX_QTY } from '../../shared/pricing.js';
+import { useContent } from './ContentContext.jsx';
 import { formatINR } from '../utils/format.js';
 
 const ShopContext = createContext(null);
@@ -9,6 +10,7 @@ export const useShop = () => useContext(ShopContext);
 
 export function ShopProvider({ children }) {
   const { products, loading } = useProducts();
+  const { rules } = useContent();
   const [cart, setCart] = usePersistentState('aanamika:cart', []);
   const [wishlist, setWishlist] = usePersistentState('aanamika:wishlist', []);
   const [orders, setOrders] = usePersistentState('aanamika:orders', []);
@@ -28,7 +30,7 @@ export function ShopProvider({ children }) {
       }),
     [cart, products]
   );
-  const totals = priceBag(lines, appliedCoupon);
+  const totals = priceBag(lines, appliedCoupon, rules);
   const same = (a, b) => a.id === b.id && a.color === b.color && a.size === b.size;
   const inCart = (id) => cart.some((i) => i.id === id);
 
@@ -55,11 +57,12 @@ export function ShopProvider({ children }) {
   /** Returns { ok, message } so any screen can show the result. */
   const applyCoupon = (raw) => {
     const code = String(raw).trim().toUpperCase();
-    if (!Object.hasOwn(COUPONS, code)) return { ok: false, message: 'That coupon code is not valid.' };
-    if (totals.subtotal < COUPONS[code].min) {
-      return { ok: false, message: `Add items worth ${formatINR(COUPONS[code].min - totals.subtotal)} more to use ${code}.` };
+    const coupon = findCoupon(rules, code);
+    if (!coupon) return { ok: false, message: 'That coupon code is not valid.' };
+    if (totals.subtotal < coupon.min) {
+      return { ok: false, message: `Add items worth ${formatINR(coupon.min - totals.subtotal)} more to use ${code}.` };
     }
-    setAppliedCoupon(code);
+    setAppliedCoupon(coupon.code);
     return { ok: true, message: `Coupon ${code} applied!` };
   };
 
@@ -70,6 +73,7 @@ export function ShopProvider({ children }) {
   const value = {
     products, loading, lines, totals, addItem, changeQty, removeItem, saveForLater, clearBag, inCart,
     appliedCoupon, applyCoupon, removeCoupon: () => setAppliedCoupon(null),
+    rules,
     wishlist, toggleWishlist, compareIds, setCompareIds, toggleCompare, recent, pushRecent,
     orders, addOrder: (o) => setOrders((prev) => [o, ...prev].slice(0, 20)),
     pincode, setPincode

@@ -1,11 +1,11 @@
-import { WHATSAPP_NUMBER } from '../config/index.js';
+import { whatsappNumber } from '../config/index.js';
 import { bulkRateFor } from '../../shared/pricing.js';
 import { formatINR } from './format.js';
 
-export const buildWhatsAppUrl = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+export const buildWhatsAppUrl = (text) => `https://wa.me/${whatsappNumber()}?text=${encodeURIComponent(text)}`;
 
-export function productOrderUrl(product, pincode, qty = 1, color = product.colors[0], size = product.sizes[0]) {
-  const estTotal = Math.round(product.price * qty * (1 - bulkRateFor(qty)));
+export function productOrderUrl(product, pincode, qty = 1, color = product.colors[0], size = product.sizes[0], rules) {
+  const estTotal = Math.round(product.price * qty * (1 - bulkRateFor(qty, rules)));
   return buildWhatsAppUrl(
     [
       'Namaste Aanamika! I want to order this item:',

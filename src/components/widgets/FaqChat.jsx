@@ -2,20 +2,19 @@ import React, { useState } from 'react';
 import { LuX as X, LuCircleHelp as HelpCircle, LuSend as Send } from 'react-icons/lu';
 import { faqReply } from '../../data/faq.js';
 import { useShop } from '../../context/ShopContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
 
 export default function FaqChat({ onClose }) {
   const { pincode } = useShop();
+  const { faq } = useContent().content;
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([
-    {
-      sender: 'bot',
-      text: 'Namaste! Welcome to Aanamika. Ask me anything about Cash on Delivery, Silk Mark purity, live video fabric checks, or wholesale pricing.'
-    }
+    { sender: 'bot', text: faq.welcome }
   ]);
   const ask = (question) => {
     const q = question.trim();
     if (!q) return;
-    setMessages((prev) => [...prev, { sender: 'user', text: q }, { sender: 'bot', text: faqReply(q, pincode) }]);
+    setMessages((prev) => [...prev, { sender: 'user', text: q }, { sender: 'bot', text: faqReply(q, pincode, faq) }]);
     setInput('');
   };
 
@@ -25,8 +24,8 @@ export default function FaqChat({ onClose }) {
         <div className="flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-blue-400" />
           <div>
-            <div className="text-xs font-extrabold">Aanamika FAQ Assistant</div>
-            <div className="text-[10px] text-slate-400">Instant answers • 24/7 Automated Help</div>
+            <div className="text-xs font-extrabold">{faq.title}</div>
+            <div className="text-[10px] text-slate-400">{faq.subtitle}</div>
           </div>
         </div>
         <button onClick={() => onClose()} className="text-slate-400 hover:text-white">
@@ -51,7 +50,7 @@ export default function FaqChat({ onClose }) {
 
       {/* Quick FAQ Chips */}
       <div className="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
-        {['COD Available?', 'Live Video Call?', 'Silk Mark Pure?', 'Bulk Discount?'].map((chip) => (
+        {faq.chips.map((chip) => (
           <button
             key={chip}
             onClick={() => ask(chip)}
