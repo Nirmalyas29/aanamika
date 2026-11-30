@@ -1,6 +1,7 @@
 import React, { createContext, Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_CONTENT } from '../../shared/content.js';
 import { rulesFrom } from '../../shared/pricing.js';
+import { normalizeContent } from '../../shared/content-schema.js';
 import { setSavedWhatsApp, whatsappNumber } from '../config/index.js';
 import { api } from '../services/api.js';
 
@@ -14,7 +15,7 @@ export const useContent = () => useContext(ContentContext);
 function cached() {
   try {
     const saved = JSON.parse(localStorage.getItem(CACHE));
-    if (saved?.brand && saved?.store && saved?.footer) return saved;
+    if (saved?.brand && saved?.store && saved?.footer) return normalizeContent(saved);
   } catch {
     // no saved copy
   }

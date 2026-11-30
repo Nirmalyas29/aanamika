@@ -13,7 +13,7 @@ export function productOrderUrl(product, pincode, qty = 1, color = product.color
       `• SKU: ${product.sku}`,
       `• Color: ${color} | Size: ${size}`,
       `• Quantity: ${qty} unit(s)`,
-      `• Estimated Total: ${formatINR(estTotal)} (COD / WhatsApp Verified)`,
+      `• Estimated Total: ${formatINR(estTotal)} (WhatsApp Verified)`,
       `• Delivery Pincode: ${pincode}`,
       'Please confirm availability and dispatch timeline.'
     ].join('\n')

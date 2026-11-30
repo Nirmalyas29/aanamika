@@ -53,7 +53,7 @@ export default function Footer() {
       {/* Back to Top */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 border-b border-slate-800 transition"
+        className="btn-flat w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 border-b border-slate-800 transition"
       >
         <ArrowUp className="w-3.5 h-3.5" />
         <span>{footer.backToTop}</span>

@@ -76,7 +76,7 @@ export default function Header() {
                 navigate('/shop');
                 setTimeout(() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }), 50);
               }}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 transition shrink-0"
+              className="btn-flat bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 transition shrink-0"
             >
               {header.searchButton}
             </button>

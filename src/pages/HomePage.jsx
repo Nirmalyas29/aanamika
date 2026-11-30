@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LuTruck as Truck, LuBanknote as Cash, LuRotateCcw as Return, LuShieldCheck as Shield, LuTimer as Timer, LuCopy as Copy } from 'react-icons/lu';
+import { LuTruck as Truck, LuQrCode as Cash, LuRotateCcw as Return, LuShieldCheck as Shield, LuTimer as Timer, LuCopy as Copy } from 'react-icons/lu';
 import Hero from '../components/home/Hero.jsx';
 import ProductCard from '../components/catalog/ProductCard.jsx';
 import ProductRow from '../components/catalog/ProductRow.jsx';

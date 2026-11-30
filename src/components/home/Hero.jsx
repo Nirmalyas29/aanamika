@@ -49,7 +49,7 @@ export default function Hero() {
               {formatINR(currentHeroProduct.mrp)}
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-              Save {formatINR(currentHeroProduct.mrp - currentHeroProduct.price)} • Free COD
+              Save {formatINR(currentHeroProduct.mrp - currentHeroProduct.price)}
             </span>
           </div>
 

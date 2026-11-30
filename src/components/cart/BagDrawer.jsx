@@ -52,7 +52,7 @@ export default function BagDrawer() {
           <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
             <div className="flex justify-between text-sm font-extrabold"><span>Total</span><span>{formatINR(totals.total)}</span></div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => go('/cart')} className="py-3 rounded-xl border border-slate-300 bg-white font-bold text-sm">View Cart</button>
+              <button onClick={() => go('/cart')} className="btn-soft py-3 rounded-xl border border-slate-300 bg-white font-bold text-sm">View Cart</button>
               <button onClick={() => go('/checkout')} className="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm">Checkout</button>
             </div>
           </div>

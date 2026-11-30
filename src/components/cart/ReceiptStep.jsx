@@ -38,7 +38,7 @@ export default function ReceiptStep({ order }) {
 
       <button
         onClick={copy}
-    className="w-full py-2.5 rounded-xl border border-slate-300 font-bold flex items-center justify-center gap-1.5"
+    className="btn-soft w-full py-2.5 rounded-xl border border-slate-300 font-bold flex items-center justify-center gap-1.5"
       >
         <Copy className="w-4 h-4" />
         <span>{copied ? 'Copied Order Summary!' : 'Copy Order Summary'}</span>

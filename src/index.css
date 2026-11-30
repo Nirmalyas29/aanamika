@@ -4,3 +4,91 @@ button:not(:disabled) { cursor: pointer; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ------------------------------------------------------------------
+   Buttons: a soft sheen, a lit top edge and a darker lower edge give them
+   a gentle raised look. Colours stay deep and restrained (sapphire, charcoal
+   with a faint gold ring, WhatsApp green). Applied to every solid button and
+   link-button by colour class, so new buttons pick it up automatically.
+   Add .btn-flat to opt out (buttons that sit flush inside another box),
+   .btn-soft for a quiet white secondary button.
+   ------------------------------------------------------------------ */
+:is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft):not(.btn-flat) {
+  --b-top: #3b6ce0; --b-mid: #2757cf; --b-bot: #1c44a9;
+  --b-hi: rgba(255, 255, 255, 0.3); --b-edge: rgba(10, 30, 100, 0.45);
+  --b-glow: rgba(37, 99, 235, 0.5); --b-ring: transparent; --b-text: 0 1px 0 rgba(8, 25, 90, 0.35);
+  background: linear-gradient(180deg, var(--b-top) 0%, var(--b-mid) 52%, var(--b-bot) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--b-hi),
+    inset 0 -2px 0 var(--b-edge),
+    0 1px 2px rgba(15, 23, 42, 0.22),
+    0 6px 14px -6px var(--b-glow);
+  text-shadow: var(--b-text);
+  transform: translateY(0);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+:is(button, a).bg-slate-900:not(.btn-flat) {
+  --b-top: #3b485e; --b-mid: #1e293b; --b-bot: #0f172a;
+  --b-hi: rgba(255, 255, 255, 0.16); --b-edge: rgba(0, 0, 0, 0.55);
+  --b-glow: rgba(15, 23, 42, 0.55); --b-ring: rgba(201, 162, 39, 0.5); --b-text: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+:is(button, a)[class~="bg-[#25D366]"]:not(.btn-flat) {
+  --b-top: #44e386; --b-mid: #25d366; --b-bot: #1bb556;
+  --b-hi: rgba(255, 255, 255, 0.45); --b-edge: rgba(0, 70, 30, 0.3);
+  --b-glow: rgba(22, 163, 74, 0.42); --b-text: none;
+}
+
+:is(button, a)[class~="bg-white/10"]:not(.btn-flat) {
+  --b-top: rgba(255, 255, 255, 0.22); --b-mid: rgba(255, 255, 255, 0.13); --b-bot: rgba(255, 255, 255, 0.06);
+  --b-hi: rgba(255, 255, 255, 0.3); --b-edge: rgba(0, 0, 0, 0.25);
+  --b-glow: rgba(0, 0, 0, 0.5); --b-text: none;
+}
+
+:is(button, a).btn-soft:not(.btn-flat) {
+  --b-top: #ffffff; --b-mid: #f8fafc; --b-bot: #eef2f7;
+  --b-hi: rgba(255, 255, 255, 1); --b-edge: rgba(15, 23, 42, 0.08);
+  --b-glow: rgba(15, 23, 42, 0.22); --b-ring: rgba(37, 99, 235, 0.25); --b-text: none;
+}
+
+@media (hover: hover) {
+:is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft):not(.btn-flat):hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05) saturate(1.04);
+  box-shadow:
+    inset 0 1px 0 var(--b-hi),
+    inset 0 -2px 0 var(--b-edge),
+    0 0 0 1px var(--b-ring),
+    0 2px 3px rgba(15, 23, 42, 0.2),
+    0 12px 22px -8px var(--b-glow);
+}
+}
+
+:is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft):not(.btn-flat):active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.97);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.3),
+    0 1px 1px rgba(15, 23, 42, 0.2);
+}
+
+:is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft):not(.btn-flat):focus-visible {
+  outline: 2px solid var(--b-glow);
+  outline-offset: 2px;
+}
+
+:is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft):not(.btn-flat):disabled {
+  transform: none;
+  filter: grayscale(0.25);
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: inset 0 1px 0 var(--b-hi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-slate-900, [class~="bg-[#25D366]"], [class~="bg-white/10"], .btn-soft) {
+    transition: none;
+    transform: none !important;
+  }
+}

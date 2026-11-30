@@ -35,13 +35,13 @@ export default function Toolbar({ count, viewMode, setViewMode, onOpenFilters })
         <div className="hidden sm:flex items-center border border-slate-200 rounded-xl overflow-hidden">
           <button
             onClick={() => setViewMode('grid')}
-            className={`p-2 ${viewMode === 'grid' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}
+            className={`btn-flat p-2 ${viewMode === 'grid' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}
           >
             <Grid className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`p-2 ${viewMode === 'list' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}
+            className={`btn-flat p-2 ${viewMode === 'list' ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}`}
           >
             <List className="w-3.5 h-3.5" />
           </button>

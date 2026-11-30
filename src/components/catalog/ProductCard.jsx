@@ -69,7 +69,7 @@ export default function ProductCard({ product, viewMode }) {
             <span className="text-[11px] font-bold text-emerald-700">{discountPct}% off</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            {product.price >= rules.freeDeliveryMin ? <span className="font-semibold text-emerald-700">Free Delivery</span> : `+ ${formatINR(rules.deliveryFee)} delivery`} • COD
+            {product.price >= rules.freeDeliveryMin ? <span className="font-semibold text-emerald-700">Free Delivery</span> : `+ ${formatINR(rules.deliveryFee)} delivery`}
           </div>
           {left && <div className="text-[11px] font-bold text-rose-600 mt-1">Only {left} left</div>}
         </div>
@@ -78,7 +78,7 @@ export default function ProductCard({ product, viewMode }) {
           <button
             onClick={() => (added ? navigate('/cart') : addItem(product))}
             className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              added ? 'border-emerald-600 text-emerald-700 bg-emerald-50' : 'border-slate-300 hover:border-slate-900 text-slate-900'
+              added ? 'border-emerald-600 text-emerald-700 bg-emerald-50' : 'btn-soft border-slate-300 hover:border-slate-900 text-slate-900'
             }`}
           >
             <Cart className="w-3.5 h-3.5" />

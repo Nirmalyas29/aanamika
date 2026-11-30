@@ -12,7 +12,6 @@ const BASE_PRODUCTS = [
     mrp: 6999,
     isBestSeller: true,
     bestSellerRank: '#1 Best Seller in Silk Sarees',
-    codAvailable: true,
     silkMark: true,
     fastDispatch: true,
     colors: ['Midnight Navy', 'Emerald Forest', 'Ivory Gold'],
@@ -46,7 +45,6 @@ const BASE_PRODUCTS = [
     mrp: 3799,
     isBestSeller: true,
     bestSellerRank: '#1 Best Seller in Handloom',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Pearl Mist', 'Slate Blue', 'Sage Leaf'],
@@ -59,7 +57,7 @@ const BASE_PRODUCTS = [
       'Ultra-Breathable 100-Count Cotton-Silk Muslin Weave',
       'Hand-inserted Jamdani Floral Butis Across Entire Body',
       'Zero Starch Stiffness — Easy All-Day Festive & Office Drape',
-      'Direct Weaver-to-Wardrobe Pricing with COD'
+      'Direct Weaver-to-Wardrobe Pricing'
     ],
     specs: {
       Length: '5.50 meters (Without Blouse Piece)',
@@ -80,7 +78,6 @@ const BASE_PRODUCTS = [
     mrp: 7999,
     isBestSeller: true,
     bestSellerRank: '#2 Trending Artisan Pick',
-    codAvailable: true,
     silkMark: true,
     fastDispatch: true,
     colors: ['Natural Sand & Indigo', 'Charcoal & Silver'],
@@ -114,7 +111,6 @@ const BASE_PRODUCTS = [
     mrp: 3299,
     isBestSeller: true,
     bestSellerRank: '#1 Best Seller in Ethnic Sets',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Steel Indigo', 'Emerald Mint', 'Classic Ivory'],
@@ -148,7 +144,6 @@ const BASE_PRODUCTS = [
     mrp: 2599,
     isBestSeller: false,
     bestSellerRank: 'Top Value Pick',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Cloud Grey', 'Teal Slate', 'Oatmeal'],
@@ -182,7 +177,6 @@ const BASE_PRODUCTS = [
     mrp: 4999,
     isBestSeller: false,
     bestSellerRank: 'Winter Heirloom Choice',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Deep Obsidian', 'Royal Cobalt', 'Almond Cream'],
@@ -216,7 +210,6 @@ const BASE_PRODUCTS = [
     mrp: 4499,
     isBestSeller: false,
     bestSellerRank: '5-Star Home Favorite',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Indigo & Ivory', 'Slate & Mist'],
@@ -229,7 +222,7 @@ const BASE_PRODUCTS = [
       'Includes 1 King Bedcover (90"x108") + 2 Pillow Covers',
       '100% Hand-Stitched Running Kantha on 3-Layer Cotton',
       'Reversible Design — Gets Softer After Every Wash',
-      'COD & Live Video Pattern Selection on WhatsApp'
+      'Live Video Pattern Selection on WhatsApp'
     ],
     specs: {
       Dimensions: '90 x 108 inches (King Size)',
@@ -250,7 +243,6 @@ const BASE_PRODUCTS = [
     mrp: 1799,
     isBestSeller: false,
     bestSellerRank: 'Under ₹999 Deal',
-    codAvailable: true,
     silkMark: false,
     fastDispatch: true,
     colors: ['Pearl Silver', 'Sky Mist', 'Champagne'],

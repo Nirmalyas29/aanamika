@@ -10,7 +10,7 @@ export default function PincodeModal() {
   const [pincodeInput, setPincodeInput] = useState(pincode);
 
   return (
-    <Modal title="Check Delivery &amp; COD Pincode" onClose={closeModal} className="max-w-sm">
+    <Modal title="Check Delivery Pincode" onClose={closeModal} className="max-w-sm">
       <div className="flex gap-2">
         <input
           type="text"

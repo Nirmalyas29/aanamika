@@ -51,9 +51,18 @@ test('pricing: new coupons, caps and delivery fee', () => {
   assert.equal(priceBag([line(900)]).shipping, 0);
 });
 
-test('FAQ: pincode question is not answered as COD', () => {
+test('FAQ: pincode and payment questions get the right answers', () => {
   assert.match(faqReply('Do you deliver to my pincode?', '700156'), /26,000/);
-  assert.match(faqReply('COD Available?', '700156'), /Cash on Delivery/);
+  assert.match(faqReply('How do I pay?', '700156'), /UPI/);
+  assert.match(faqReply('Is COD available?', '700156'), /not available/);
+  assert.doesNotMatch(faqReply('Do you deliver to my pincode?', '700156'), /Cash on Delivery/);
+});
+
+test('no default text promises Cash on Delivery', () => {
+  const text = JSON.stringify(DEFAULT_CONTENT)
+    .replace(/"keywords":"[^"]*"/g, '') // FAQ trigger words may include "cod" so a customer asking gets a clear answer
+    .replace(/Cash on Delivery is not available/g, '');
+  assert.doesNotMatch(text, /cash on delivery|\bCOD\b/i);
 });
 
 test('without Redis: catalogue works, writes answer 503', async () => {

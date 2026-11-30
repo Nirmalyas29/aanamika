@@ -46,7 +46,7 @@ export default function ProductInfo({ product, reviews, color, setColor, size, s
           </span>
         </div>
         <p className="text-[11px] text-slate-500 mt-1">
-          Inclusive of all taxes • Direct weaver price • Pay via Cash on Delivery
+          Inclusive of all taxes • Direct weaver price • Pay via UPI on WhatsApp
         </p>
       </div>
 

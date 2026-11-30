@@ -37,7 +37,13 @@ export function useRoute() {
   let param = null;
   for (const [re, routeName] of DYNAMIC) {
     const m = clean.match(re);
-    if (m) [name, param] = [routeName, decodeURIComponent(m[1])];
+    if (m) {
+      try {
+        [name, param] = [routeName, decodeURIComponent(m[1])];
+      } catch {
+        [name, param] = ['notfound', null]; // malformed % sequence in the address
+      }
+    }
   }
   return { name, param, slug: name === 'product' ? param : null, isHome: name === 'home' };
 }

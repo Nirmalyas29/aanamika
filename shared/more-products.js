@@ -93,7 +93,6 @@ export const EXTRA_PRODUCTS = ROWS.trim().split('\n').map((row, i) => {
     mrp: Number(mrp),
     isBestSeller: best,
     bestSellerRank: best ? 'Customer Favourite' : '',
-    codAvailable: true,
     silkMark: isSilkSaree,
     fastDispatch: true,
     colors: colors.split(','),
@@ -104,7 +103,7 @@ export const EXTRA_PRODUCTS = ROWS.trim().split('\n').map((row, i) => {
     highlights: [
       `Premium ${fabric} with ${weave} craftsmanship`,
       'Direct from artisan clusters, no middlemen',
-      'Cash on Delivery and 7-day easy exchange',
+      'Easy UPI payment and 7-day easy exchange',
       'Live video check on WhatsApp before dispatch'
     ],
     specs: { Fabric: fabric, Craft: weave, Origin: origin, WashCare: washCare }

@@ -13,14 +13,13 @@ import { pincodeInfo } from '../data/pincodes.js';
 import { formatINR } from '../utils/format.js';
 
 const PAYMENT = [
-  ['Cash on Delivery (COD) + WhatsApp Confirmation', 'Pay in cash when your order arrives. We confirm on WhatsApp first.'],
   ['Pay via WhatsApp (UPI / bank transfer)', 'Send your order on WhatsApp and we share a UPI link or QR to pay.'],
-  ['Live Video Call Fabric Check Before Dispatch', 'We show you the exact piece on a video call, then you pay by COD or UPI.']
+  ['Live Video Call Fabric Check Before Dispatch', 'We show you the exact piece on a video call, then you pay by UPI or bank transfer.']
 ];
 
 export default function CheckoutPage() {
   const { lines, totals, appliedCoupon, clearBag, addOrder, pincode } = useShop();
-  const [form, setForm] = useState({ name: '', phone: '', address: '', city: pincodeInfo(pincode).city || '', pincode, preference: PAYMENT[0][0], notes: '' });
+  const [form, setForm] = useState({ name: '', phone: '', address: '', city: pincodeInfo(pincode).known ? pincodeInfo(pincode).city : '', pincode, preference: PAYMENT[0][0], notes: '' });
   const [step, setStep] = useState(1);
   const [placed, setPlaced] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +77,7 @@ export default function CheckoutPage() {
                 </div>
               ))}
               <div className="flex gap-2 pt-2">
-                <button onClick={() => navigate('/cart')} className="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Edit cart</button>
+                <button onClick={() => navigate('/cart')} className="btn-soft px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Edit cart</button>
                 <button onClick={() => setStep(3)} className="px-8 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">Continue</button>
               </div>
             </div>

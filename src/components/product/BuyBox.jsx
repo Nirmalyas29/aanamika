@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { LuShoppingBag as ShoppingBag, LuShieldCheck as ShieldCheck, LuTruck as Truck, LuRotateCcw as RotateCcw, LuVideo as Video, LuShare2 as Share2, LuPlus as Plus, LuMinus as Minus } from 'react-icons/lu';
-import WhatsAppIcon from '../common/WhatsAppIcon.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { MAX_QTY, couponList } from '../../../shared/pricing.js';
 import { navigate } from '../../hooks/useRoute.js';
 import { pincodeInfo } from '../../data/pincodes.js';
-import { productOrderUrl } from '../../utils/whatsapp.js';
 import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
 
 export default function BuyBox({ product, color, size }) {
@@ -42,7 +40,7 @@ export default function BuyBox({ product, color, size }) {
         <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-slate-900">
             <Truck className="w-4 h-4 text-blue-600" />
-            <span>FREE Delivery {delivery.eta}</span>
+            <span>{product.price >= rules.freeDeliveryMin ? 'FREE Delivery' : 'Delivery'} {delivery.eta}</span>
           </div>
           <div className="text-slate-500 mt-0.5 pl-5">
             Delivering to <span className="font-semibold text-slate-700">{delivery.city}</span> •{' '}
@@ -102,7 +100,7 @@ export default function BuyBox({ product, color, size }) {
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[11px] text-slate-600">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Cash on Delivery</span>
+            <span>Secure UPI Payment</span>
           </div>
           <div className="flex items-center gap-1.5">
             <RotateCcw className="w-4 h-4 text-blue-600 shrink-0" />
