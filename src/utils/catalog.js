@@ -4,7 +4,7 @@ export function categoryCounts(products) {
   return Object.entries(counts);
 }
 
-const off = (p) => (p.mrp - p.price) / p.mrp;
+const off = (p) => (p.mrp > 0 ? (p.mrp - p.price) / p.mrp : 0);
 const SORTS = {
   featured: (a, b) => Number(b.isBestSeller) - Number(a.isBestSeller),
   'price-asc': (a, b) => a.price - b.price,

@@ -23,6 +23,20 @@ export default function FilterSidebar() {
   const collapsed = sidebarCollapsed;
 
   return (
+    <>
+    {/* Small screens: edge tab that slides the filter panel open, on every tab/page. */}
+    {!open && (
+      <button
+        type="button"
+        onClick={() => setFiltersOpen(true)}
+        className="lg:hidden fixed left-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-1 pl-1 pr-2 py-3 rounded-r-xl bg-white border border-l-0 border-slate-200 shadow-md text-slate-700 text-[11px] font-bold"
+        aria-label="Open filters"
+        title="Open filters"
+      >
+        <ChevronRight className="w-4 h-4" />
+        <span style={{ writingMode: 'vertical-rl' }}>Filters</span>
+      </button>
+    )}
     <aside
       className={`
         ${open ? 'fixed inset-0 z-[60] bg-white p-5 overflow-y-auto' : 'hidden'}
@@ -31,24 +45,27 @@ export default function FilterSidebar() {
       `}
       aria-label="Left sidebar"
     >
-      {/* Always-visible bar: open / close the left panel on every tab. */}
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="
-          flex items-center justify-center
-          absolute right-1 top-3 z-20
-          w-7 h-7 rounded-md
-          bg-white border border-slate-200 shadow-sm
-          text-slate-600 hover:text-slate-900 hover:bg-slate-50
-        "
-        aria-label={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
-        title={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
-        aria-expanded={!collapsed}
-        aria-controls="left-sidebar-content"
-      >
-        {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-      </button>
+      {/* Desktop: toggle stays pinned while scrolling, so the panel can be shrunk or slid back open on every tab. */}
+      <div className="hidden lg:block absolute inset-y-0 right-1 w-7 z-20 pointer-events-none">
+        <div className="sticky top-36 pt-3 pointer-events-auto">
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="
+              flex items-center justify-center
+              w-7 h-7 rounded-md
+              bg-white border border-slate-200 shadow-sm
+              text-slate-600 hover:text-slate-900 hover:bg-slate-50
+            "
+            aria-label={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
+            title={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
+            aria-expanded={!collapsed}
+            aria-controls="left-sidebar-content"
+          >
+            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
 
       <div
         id="left-sidebar-content"
@@ -132,5 +149,6 @@ export default function FilterSidebar() {
         </label>
       </div>
     </aside>
+    </>
   );
 }

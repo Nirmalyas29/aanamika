@@ -9,7 +9,7 @@ export default function Announcement() {
   const { link, linkLabel } = announcement;
   const internal = link.startsWith('/') || link.startsWith('#');
   return (
-    <div role="region" aria-label="Announcement" className="bg-amber-400 text-slate-950 text-xs font-bold text-center px-4 py-2">
+    <div role="region" aria-label="Announcement" className="bg-blue-50 text-blue-900 border-b border-blue-100 text-xs font-semibold text-center px-4 py-2">
       <span>{announcement.text}</span>
       {link && (
         <a

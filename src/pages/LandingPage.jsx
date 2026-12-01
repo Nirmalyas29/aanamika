@@ -10,7 +10,7 @@ import { formatINR } from '../utils/format.js';
 import { categoryBySlug, sortProducts, slugOf } from '../utils/catalog.js';
 import { navigate } from '../hooks/useRoute.js';
 
-const TONES = ['from-slate-900 to-blue-900', 'from-rose-700 to-orange-500', 'from-emerald-700 to-teal-500', 'from-indigo-800 to-violet-600', 'from-fuchsia-700 to-pink-500', 'from-sky-700 to-cyan-500', 'from-amber-600 to-orange-500', 'from-slate-700 to-slate-500'];
+const TONES = ['from-slate-900 to-blue-800', 'from-blue-800 to-blue-600', 'from-slate-800 to-blue-700', 'from-blue-900 to-blue-600'];
 const SORTS = [['featured', 'Popular'], ['price-asc', 'Price: Low to High'], ['price-desc', 'Price: High to Low'], ['discount', 'Biggest Discount']];
 
 /** Category and collection landing pages: banner, fabric tabs, sort tabs, product grid. */

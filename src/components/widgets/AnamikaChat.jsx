@@ -17,7 +17,7 @@ export const welcomeMessage = (faq) => ({ sender: 'bot', text: faq.welcome });
 
 export function Avatar({ className = 'w-8 h-8 text-sm' }) {
   return (
-    <span className={`shrink-0 rounded-full bg-gradient-to-br from-fuchsia-500 via-pink-500 to-orange-400 text-white font-black flex items-center justify-center ring-2 ring-white/70 ${className}`} aria-hidden="true">
+    <span className={`shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white font-black flex items-center justify-center ring-2 ring-white/70 ${className}`} aria-hidden="true">
       A
     </span>
   );
@@ -95,7 +95,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
       aria-label={faq.title}
       className="w-[calc(100vw-1.5rem)] max-w-[24rem] bg-white rounded-3xl shadow-2xl shadow-fuchsia-900/30 border border-fuchsia-100 overflow-hidden flex flex-col"
     >
-      <div className="bg-gradient-to-r from-fuchsia-600 via-pink-600 to-orange-500 text-white px-4 py-3 flex items-center justify-between">
+      <div className="bg-gradient-to-r from-blue-700 to-blue-900 text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <Avatar className="w-9 h-9 text-base" />
           <div className="min-w-0">
@@ -120,7 +120,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
                 className={`px-3 py-2 rounded-2xl leading-relaxed whitespace-pre-line break-words ${
                   m.sender === 'bot'
                     ? 'bg-white border border-fuchsia-100 text-slate-800 rounded-tl-md shadow-sm'
-                    : 'bg-gradient-to-br from-fuchsia-600 to-pink-600 text-white rounded-tr-md shadow-md'
+                    : 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-tr-md shadow-md'
                 }`}
               >
                 {m.text}

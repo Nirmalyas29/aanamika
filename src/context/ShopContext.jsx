@@ -34,7 +34,7 @@ export function ShopProvider({ children }) {
   const same = (a, b) => a.id === b.id && a.color === b.color && a.size === b.size;
   const inCart = (id) => cart.some((i) => i.id === id);
 
-  const addItem = (product, qty = 1, color = product.colors[0], size = product.sizes[0]) => {
+  const addItem = (product, qty = 1, color = product.colors?.[0], size = product.sizes?.[0]) => {
     const line = { id: product.id, color, size, qty };
     setCart((prev) =>
       prev.some((i) => same(i, line))

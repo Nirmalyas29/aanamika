@@ -10,11 +10,11 @@ export const LINK_TONES = {
 };
 
 export const BANNER_TONES = {
-  blue: 'from-blue-700 to-sky-500',
-  rose: 'from-rose-700 to-orange-500',
-  emerald: 'from-emerald-700 to-teal-500',
-  amber: 'from-amber-600 to-orange-500',
-  indigo: 'from-indigo-800 to-violet-600',
-  fuchsia: 'from-fuchsia-700 to-pink-500',
+  blue: 'from-blue-700 to-blue-500',
+  rose: 'from-slate-900 to-blue-800',
+  emerald: 'from-blue-800 to-blue-600',
+  amber: 'from-slate-800 to-blue-700',
+  indigo: 'from-blue-900 to-blue-600',
+  fuchsia: 'from-blue-800 to-blue-500',
   slate: 'from-slate-900 to-blue-900'
 };

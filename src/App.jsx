@@ -10,6 +10,7 @@ import Header from './components/layout/Header.jsx';
 import Footer from './components/layout/Footer.jsx';
 import CompareBar from './components/widgets/CompareBar.jsx';
 import FloatingWidgets from './components/widgets/FloatingWidgets.jsx';
+import BackToTop from './components/widgets/BackToTop.jsx';
 import BagDrawer from './components/cart/BagDrawer.jsx';
 import FilterSidebar from './components/catalog/FilterSidebar.jsx';
 import PincodeModal from './components/modals/PincodeModal.jsx';
@@ -51,12 +52,12 @@ function Layout() {
   }, [product, seo]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fff5fb] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Announcement />
       <TopBar />
       <Header />
       <div className="flex flex-1 min-w-0">
-        <FilterSidebar />
+        {['shop', 'category', 'collection'].includes(name) && <FilterSidebar />}
         <div className="flex-1 min-w-0">
           {name === 'home' && <HomePage />}
           {name === 'shop' && <ShopPage />}
@@ -72,6 +73,7 @@ function Layout() {
       <CompareBar />
       <Footer />
       <FloatingWidgets />
+      <BackToTop />
       {Modal && <Modal />}
     </div>
   );

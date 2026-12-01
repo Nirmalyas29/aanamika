@@ -5,6 +5,7 @@ import { useShop } from '../../context/ShopContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { navigate } from '../../hooks/useRoute.js';
 import { formatINR } from '../../utils/format.js';
+import FreeDeliveryBar from './FreeDeliveryBar.jsx';
 
 /** Quick-look cart. The full cart and checkout live on their own pages. */
 export default function BagDrawer() {
@@ -50,6 +51,7 @@ export default function BagDrawer() {
         </div>
         {lines.length > 0 && (
           <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+            <FreeDeliveryBar />
             <div className="flex justify-between text-sm font-extrabold"><span>Total</span><span>{formatINR(totals.total)}</span></div>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => go('/cart')} className="btn-soft py-3 rounded-xl border border-slate-300 bg-white font-bold text-sm">View Cart</button>

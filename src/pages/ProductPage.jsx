@@ -18,8 +18,8 @@ export default function ProductPage({ product }) {
   useEffect(() => pushRecent(product.id), [product.id]);
   const similar = products.filter((p) => p.category === product.category && p.id !== product.id);
   const viewed = recent.filter((id) => id !== product.id).map((id) => products.find((p) => p.id === id)).filter(Boolean);
-  const [color, setColor] = useState(product.colors[0]);
-  const [size, setSize] = useState(product.sizes[0]);
+  const [color, setColor] = useState(product.colors?.[0]);
+  const [size, setSize] = useState(product.sizes?.[0]);
 
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">

@@ -18,7 +18,7 @@ export default function OffersPage() {
   };
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-fuchsia-700 to-orange-500 text-white p-6 sm:p-8">
+      <div className="rounded-2xl bg-gradient-to-r from-slate-900 to-blue-700 text-white p-6 sm:p-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold">{offers.title}</h1>
         <p className="text-sm mt-2 text-white/90">{fill(offers.intro, { freeDelivery: formatINR(rules.freeDeliveryMin) })}</p>
       </div>

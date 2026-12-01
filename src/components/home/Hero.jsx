@@ -22,7 +22,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="bg-gradient-to-br from-indigo-900 via-fuchsia-800 to-pink-700 text-white border-b border-fuchsia-900">
+    <section className="bg-gradient-to-br from-slate-900 via-blue-900 to-blue-700 text-white border-b border-blue-900">
       <div className="max-w-7xl mx-auto px-4 py-7 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left Flagship Best-Seller Spotlight */}
         <div className="lg:col-span-7 space-y-5">
