@@ -9,21 +9,21 @@ export default function TopBar() {
   const { topbar } = useContent().content;
 
   return (
-    <div className="bg-[#0F172A] text-white text-xs py-2 px-4 border-b border-slate-800">
+    <div className="bg-gradient-to-r from-fuchsia-700 via-pink-600 to-orange-500 text-white text-xs py-2 px-4">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/40 text-[11px] font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse" />
             {topbar.badge}
           </span>
-          <span className="text-slate-200">
+          <span className="text-white">
             {topbar.message}
           </span>
         </div>
         <div className="flex items-center gap-4">
           <button
             onClick={() => openModal('track')}
-            className="text-slate-300 hover:text-white transition font-medium"
+            className="text-white/90 hover:text-white transition font-semibold"
           >
             {topbar.trackLabel}
           </button>
@@ -31,7 +31,7 @@ export default function TopBar() {
             href={buildWhatsAppUrl(topbar.chatMessage)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-semibold"
+            className="inline-flex items-center gap-1.5 text-white hover:text-yellow-200 font-bold"
           >
             <WhatsAppIcon className="w-4 h-4" />
             <span>{topbar.chatLabel}</span>

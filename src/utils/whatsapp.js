@@ -37,7 +37,7 @@ export function orderMessage({ orderId, items, totals, coupon, customer }) {
     '------------------------',
     `Customer: ${customer.name} (${customer.phone})`,
     `Address: ${customer.address}, ${customer.city} - ${customer.pincode}`,
-    `Mode: ${customer.preference}`,
+    `Payment: ${customer.preference}`,
     customer.notes ? `Notes: ${customer.notes}` : null
   ]
     .filter(Boolean)

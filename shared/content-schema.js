@@ -176,7 +176,7 @@ export const SCHEMA = [
         key: 'whatsapp', label: 'WhatsApp number (country code + number, digits only)', type: 'digits',
         help: 'Leave empty to use the WHATSAPP_NUMBER set in Vercel.', placeholder: '919830000000'
       },
-      text('floatingFaqLabel', 'FAQ button label', { max: 30 }),
+      text('floatingFaqLabel', 'Anamika chatbot button label', { max: 30 }),
       text('floatingChatLabel', 'WhatsApp button label', { max: 30 }),
       text('menuTitle', 'WhatsApp menu title', { max: 60 }),
       text('menuStatus', 'WhatsApp menu status line', { max: 60 }),
@@ -188,8 +188,8 @@ export const SCHEMA = [
   },
   {
     key: 'faq',
-    label: 'FAQ assistant',
-    help: 'The assistant answers with the first question whose keywords appear in what the customer types.',
+    label: 'Anamika chatbot',
+    help: 'Anamika chats freely and answers store questions. For store questions she uses the first question below whose keywords appear in what the customer types.',
     fields: [
       text('title', 'Window title', { max: 60 }),
       text('subtitle', 'Window sub-title', { max: 80 }),
@@ -221,7 +221,7 @@ export const SCHEMA = [
       text('bestSellersLabel', 'Best sellers link', { max: 40 }),
       text('careHeading', 'Column 2 heading', { max: 50 }),
       text('trackLabel', 'Track order link', { max: 50 }),
-      text('faqLabel', 'FAQ link', { max: 50 }),
+      text('faqLabel', 'Anamika chat link', { max: 50 }),
       text('pincodeLabel', 'Pincode link', { max: 50 }),
       text('policiesHeading', 'Column 3 heading', { max: 50 }),
       lines('policies', 'Policy lines (one per line)', { max: 120, maxItems: 8 }),
@@ -323,6 +323,53 @@ export const blankItem = (field) => Object.fromEntries(field.fields.map((sub) =>
  * Turns anything into valid content. strict: throw ContentError on the first bad value (used when saving).
  * Not strict: quietly use the default for anything broken (used when reading from the database).
  */
+
+// ---------------------------------------------------------------------------
+// The store does not offer cash on delivery, so that wording must never show.
+// Text saved earlier in the admin panel is cleaned here, so old content is fixed too.
+// ---------------------------------------------------------------------------
+const COD = /cash[\s-]*on[\s-]*deliv\w*|\bc\.?o\.?d\b/i;
+const COD_ALL = new RegExp(COD.source, 'gi');
+
+export function scrubCod(value) {
+  if (typeof value !== 'string' || !COD.test(value)) return value;
+  let out = value;
+  // 1. drop "•", "|" or "·" separated pieces (top bar messages)
+  const parts = out.split(/\s*[•|·]\s*/);
+  if (parts.length > 1) out = parts.filter((part) => !COD.test(part)).join(' • ');
+  // 2. drop whole sentences
+  const sentences = out.split(/(?<=[.!?])\s+/);
+  if (COD.test(out) && sentences.length > 1) out = sentences.filter((sentence) => !COD.test(sentence)).join(' ');
+  // 3. drop what is left inside a sentence or a keyword list
+  if (COD.test(out)) {
+    out = out
+      .replace(new RegExp(`(?:${COD.source})\\s*(?:(?:is|are)\\s+)?(?:not\\s+)?(?:available|accepted|offered|allowed)[^.!?]*`, 'gi'), '')
+      .replace(new RegExp(`\\s*\\(\\s*(?:${COD.source})[^)]*\\)`, 'gi'), '')
+      .replace(new RegExp(`,?\\s*(?:\\b(?:or|and|&)\\s+)?(?:${COD.source})`, 'gi'), '')
+      .replace(COD_ALL, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s+([,.;!?])/g, '$1')
+      .replace(/^(?:\s*(?:,|&|\+|\/|and|or)\s*)+|(?:\s*(?:,|&|\+|\/|and|or)\s*)+$/gi, '')
+      .trim();
+  }
+  return /^[\s.,;!?/&+-]*$/.test(out) ? '' : out;
+}
+
+// Older saved names of the chatbot, replaced by the new defaults.
+const LEGACY = {
+  'contact.floatingFaqLabel': ['FAQ Help'],
+  'faq.title': ['Aanamika FAQ Assistant', 'FAQ Help'],
+  'faq.subtitle': ['Instant answers • 24/7 Automated Help'],
+  'footer.faqLabel': ['Open FAQ Help Assistant', 'FAQ Help']
+};
+
+function cleanDeep(node) {
+  if (typeof node === 'string') return scrubCod(node);
+  if (Array.isArray(node)) return node.map(cleanDeep);
+  if (isObject(node)) return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, cleanDeep(v)]));
+  return node;
+}
+
 export function normalizeContent(input, { strict = false } = {}) {
   const out = {};
   for (const section of SCHEMA) {
@@ -352,5 +399,12 @@ export function normalizeContent(input, { strict = false } = {}) {
   if (strict && out.store.coupons.some((c) => c.type === 'percent' && c.value > 100)) {
     throw new ContentError('A percent coupon cannot be above 100%');
   }
-  return out;
+  const clean = cleanDeep(out);
+  for (const [path, olds] of Object.entries(LEGACY)) {
+    const [section, key] = path.split('.');
+    if (olds.includes(clean[section][key])) clean[section][key] = DEFAULT_CONTENT[section][key];
+  }
+  // A list item whose answer was only the cash-on-delivery sentence would now be empty.
+  clean.faq.items = clean.faq.items.filter((item) => item.q && item.a);
+  return clean;
 }

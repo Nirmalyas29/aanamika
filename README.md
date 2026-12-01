@@ -55,7 +55,8 @@ containing `W` are not stored). The admin panel logs in but cannot save anything
   WhatsApp number and menu, coupons, delivery fee and multi-piece savings. Press **Save changes**; the live store updates
   immediately. **Reset to defaults** brings back the original text (products, orders and reviews are not touched).
   Everything you can edit is listed in `shared/content-schema.js`, and the original text is in `shared/content.js`.
-- **Orders:** see details, change status, message the customer, delete.
+- **Anamika chatbot:** works out of the box with built-in answers. To let her chat about anything, add `ANTHROPIC_API_KEY` in Vercel (optional `CHAT_MODEL`). Without it nothing breaks.
+- **Orders:** see details, filter by status, change status, message the customer, delete.
 - **Products:** add, edit, delete. Photos are links, or files you put in `public/`.
 - **Reviews:** approve, hide, delete.
 

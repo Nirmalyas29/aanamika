@@ -17,5 +17,6 @@ export const api = {
   getContent: () => request('/api/get-content'),
   createOrder: (payload) => post('/api/orders', payload),
   getReviews: (productId) => request(`/api/reviews?productId=${encodeURIComponent(productId)}`),
-  createReview: (payload) => post('/api/reviews', payload)
+  createReview: (payload) => post('/api/reviews', payload),
+  chat: (payload) => request('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(18000) })
 };

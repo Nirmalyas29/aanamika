@@ -11,16 +11,16 @@ export default function WhatsAppMenu({ onClose }) {
   const { contact } = useContent().content;
 
   return (
-    <div className="w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden mb-1">
-      <div className="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between">
+    <div className="w-[calc(100vw-1.5rem)] max-w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden mb-1">
+      <div className="bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <WhatsAppIcon className="w-5 h-5" />
           <div>
             <div className="text-xs font-extrabold">{contact.menuTitle}</div>
-            <div className="text-[10px] text-emerald-400">{contact.menuStatus}</div>
+            <div className="text-[10px] text-emerald-50">{contact.menuStatus}</div>
           </div>
         </div>
-        <button onClick={() => onClose()} className="text-slate-400 hover:text-white">
+        <button onClick={() => onClose()} className="text-white/80 hover:text-white">
           <X className="w-4 h-4" />
         </button>
       </div>

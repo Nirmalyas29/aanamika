@@ -116,8 +116,8 @@ export const DEFAULT_CONTENT = {
   },
   contact: {
     whatsapp: '',
-    floatingFaqLabel: 'FAQ Help',
-    floatingChatLabel: 'WhatsApp Chat',
+    floatingFaqLabel: 'Anamika',
+    floatingChatLabel: 'Chat on WhatsApp',
     menuTitle: 'Aanamika WhatsApp Desk',
     menuStatus: 'Online • Replies in ~2 mins',
     menuItems: [
@@ -128,13 +128,13 @@ export const DEFAULT_CONTENT = {
     ]
   },
   faq: {
-    title: 'Aanamika FAQ Assistant',
-    subtitle: 'Instant answers • 24/7 Automated Help',
-    welcome: 'Namaste! Welcome to Aanamika. Ask me anything about payment options, Silk Mark purity, live video fabric checks, or wholesale pricing.',
-    chips: ['How do I pay?', 'Live Video Call?', 'Silk Mark Pure?', 'Bulk Discount?'],
+    title: 'Anamika',
+    subtitle: 'Your Aanamika assistant • Online',
+    welcome: 'Namaste! I am Anamika, your Aanamika assistant. Ask me about sarees, prices, coupons, delivery or payments, or just say hello and chat with me.',
+    chips: ['Show best sellers', 'Sarees under ₹2,000', 'How do I pay?', 'Any coupons?'],
     deliveryKeywords: 'deliver, delivery, ship, shipping, pincode, days',
     deliveryReply: 'We deliver across 26,000+ Indian pincodes in 2–5 business days. Your current pincode ({pincode}) is serviceable, and we confirm the exact dispatch timeline on WhatsApp.',
-    fallback: 'Our handloom specialist can answer that right away on WhatsApp! Tap "WhatsApp Chat" below or ask about payments, Silk Mark, shipping, video calls, or bulk discounts.',
+    fallback: 'I am not sure about that one, but our handloom specialist can help right away on WhatsApp. You can also ask me about products, prices, coupons, payments, Silk Mark, delivery, video calls or bulk discounts.',
     items: [
       {
         q: 'How do I place an order without a payment gateway?',
@@ -143,8 +143,8 @@ export const DEFAULT_CONTENT = {
       },
       {
         q: 'How can I pay for my order?',
-        a: 'Once you send your order on WhatsApp and we confirm stock, we share a UPI link or QR code (bank transfer also works). Your order is dispatched after payment is received. Cash on Delivery is not available.',
-        keywords: 'pay, payment, upi, cod, cash, transfer'
+        a: 'Once you send your order on WhatsApp and we confirm stock, we share a UPI link or QR code (bank transfer also works). Your order is dispatched after payment is received.',
+        keywords: 'pay, payment, upi, transfer'
       },
       {
         q: 'Can I see the saree or fabric on a live video call before dispatch?',
@@ -183,7 +183,7 @@ export const DEFAULT_CONTENT = {
     bestSellersLabel: 'Current Best Sellers',
     careHeading: 'Customer Care & Orders',
     trackLabel: 'Track My WhatsApp Order ID',
-    faqLabel: 'Open FAQ Help Assistant',
+    faqLabel: 'Chat with Anamika',
     pincodeLabel: 'Check Pincode Delivery',
     policiesHeading: 'Boutique Studio & Policies',
     policies: [

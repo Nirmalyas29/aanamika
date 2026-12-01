@@ -3,6 +3,9 @@ export const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
+export const formatDateTime = (iso) =>
+  new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 export const discountPercent = (p) => Math.round(((p.mrp - p.price) / p.mrp) * 100);
 
 // Stable "social proof" numbers derived from the product id, so cards never flicker.

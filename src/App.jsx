@@ -50,7 +50,7 @@ function Layout() {
   }, [product, seo]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#fff5fb] text-slate-900">
       <Announcement />
       <TopBar />
       <Header />

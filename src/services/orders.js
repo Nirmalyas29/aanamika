@@ -20,8 +20,14 @@ export async function placeOrder({ lines, totals, coupon, customer }) {
   const summaryText = orderMessage(order);
   return {
     orderId: order.orderId,
+    // references with a "W" were not stored on the server (see above)
+    saved: !/-W\d+$/.test(order.orderId),
     date: formatDate(Date.now()),
     total: order.totals.total,
+    items: order.items,
+    totals: order.totals,
+    coupon: order.coupon || null,
+    customer: order.customer,
     summaryText,
     waUrl: buildWhatsAppUrl(summaryText)
   };

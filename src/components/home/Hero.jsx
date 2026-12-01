@@ -22,7 +22,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white border-b border-slate-800">
+    <section className="bg-gradient-to-br from-indigo-900 via-fuchsia-800 to-pink-700 text-white border-b border-fuchsia-900">
       <div className="max-w-7xl mx-auto px-4 py-7 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left Flagship Best-Seller Spotlight */}
         <div className="lg:col-span-7 space-y-5">
@@ -37,7 +37,7 @@ export default function Hero() {
             {currentHeroProduct.title}
           </h1>
 
-          <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-sm text-white/90 max-w-2xl leading-relaxed">
             {currentHeroProduct.description}
           </p>
 
@@ -45,7 +45,7 @@ export default function Hero() {
             <span className="text-3xl font-extrabold text-white">
               {formatINR(currentHeroProduct.price)}
             </span>
-            <span className="text-base text-slate-400 line-through">
+            <span className="text-base text-white/60 line-through">
               {formatINR(currentHeroProduct.mrp)}
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">

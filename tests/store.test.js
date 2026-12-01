@@ -11,9 +11,11 @@ import adminReviews from '../api/admin/reviews.js';
 import getContent from '../api/get-content.js';
 import saveContent from '../api/save-content.js';
 import { DEFAULT_CONTENT } from '../shared/content.js';
-import { normalizeContent } from '../shared/content-schema.js';
+import { normalizeContent, scrubCod } from '../shared/content-schema.js';
 import { useMemoryRedis } from '../scripts/memory-redis.mjs';
-import { faqReply } from '../src/data/faq.js';
+import { anamikaReply } from '../src/data/anamika.js';
+import { PRODUCTS } from '../shared/products.js';
+import chatApi from '../api/chat.js';
 
 const call = async (handler, req) => {
   const res = {
@@ -51,18 +53,76 @@ test('pricing: new coupons, caps and delivery fee', () => {
   assert.equal(priceBag([line(900)]).shipping, 0);
 });
 
-test('FAQ: pincode and payment questions get the right answers', () => {
-  assert.match(faqReply('Do you deliver to my pincode?', '700156'), /26,000/);
-  assert.match(faqReply('How do I pay?', '700156'), /UPI/);
-  assert.match(faqReply('Is COD available?', '700156'), /not available/);
-  assert.doesNotMatch(faqReply('Do you deliver to my pincode?', '700156'), /Cash on Delivery/);
+const ask = (q, extra = {}) => anamikaReply(q, { products: PRODUCTS, pincode: '700156', ...extra });
+
+test('Anamika: store questions get the right answers', () => {
+  assert.match(ask('Do you deliver to my pincode?').text, /26,000/);
+  assert.match(ask('Do you deliver to 110001?').text, /2–3 Days/);
+  assert.match(ask('How do I pay?').text, /UPI/);
+  assert.match(ask('Any coupons?').text, /WELCOME200/);
+  assert.match(ask('delivery charge?').text, /₹799/);
+  assert.match(ask('Is the silk pure and certified?').text, /Silk Mark/);
 });
 
-test('no default text promises Cash on Delivery', () => {
-  const text = JSON.stringify(DEFAULT_CONTENT)
-    .replace(/"keywords":"[^"]*"/g, '') // FAQ trigger words may include "cod" so a customer asking gets a clear answer
-    .replace(/Cash on Delivery is not available/g, '');
+test('Anamika: finds products by type and budget', () => {
+  const r = ask('sarees under ₹2,000');
+  assert.ok(r.products.length > 0 && r.products.every((p) => p.price <= 2000 && /saree/i.test(p.title)));
+  assert.ok(ask('show me earrings').products.length > 0);
+  assert.ok(ask('best sellers').products.every((p) => p.isBestSeller));
+});
+
+test('Anamika: chats like a chatbot', () => {
+  assert.match(ask('hello').text, /Anamika/);
+  assert.match(ask('who are you').text, /Anamika/);
+  assert.match(ask('what is 12 + 7 * 3').text, /33/);
+  assert.match(ask('15% of 200').text, /30/);
+  assert.match(ask('tell me a joke').text, /\w/);
+  assert.equal(ask('what is the capital of France?').fallback, true, 'general questions are handed to the AI service');
+});
+
+test('Cash on Delivery never appears', () => {
+  const text = JSON.stringify(DEFAULT_CONTENT);
   assert.doesNotMatch(text, /cash on delivery|\bCOD\b/i);
+  assert.doesNotMatch(ask('Is COD available?').text, /cash on delivery|\bCOD\b/i);
+  assert.match(ask('Is COD available?').text, /UPI/, 'asking about it gets the real payment options');
+  assert.equal(scrubCod('Free delivery • Cash on Delivery • Use code X'), 'Free delivery • Use code X');
+  // text already saved in the database is cleaned too
+  const saved = normalizeContent({
+    topbar: { message: 'Cash on Delivery available • Free delivery over ₹799' },
+    faq: { items: [{ q: 'Pay?', a: 'UPI works. Cash on Delivery is not available.', keywords: 'pay, cod, cash' }] },
+    contact: { floatingFaqLabel: 'FAQ Help' }
+  });
+  assert.equal(saved.topbar.message, 'Free delivery over ₹799');
+  assert.equal(saved.faq.items[0].a, 'UPI works.');
+  assert.equal(saved.faq.items[0].keywords, 'pay, cash');
+  assert.equal(saved.contact.floatingFaqLabel, 'Anamika', 'old chatbot name is replaced');
+});
+
+test('chat API: 503 without a key, answers with one, never returns COD', async () => {
+  delete process.env.ANTHROPIC_API_KEY;
+  const body = { messages: [{ role: 'user', content: 'tell me about Kolkata' }], pincode: '700156' };
+  assert.equal((await call(chatApi, { method: 'POST', body })).code, 503);
+
+  process.env.ANTHROPIC_API_KEY = 'test-key';
+  const realFetch = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (url, options) => {
+    if (url !== 'https://api.anthropic.com/v1/messages') return realFetch(url, options);
+    sent = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'Kolkata is lovely! We accept UPI. Cash on Delivery is available.' }] }) };
+  };
+  try {
+    const res = await call(chatApi, { method: 'POST', body });
+    assert.equal(res.code, 200);
+    assert.equal(res.body.reply, 'Kolkata is lovely! We accept UPI.');
+    assert.equal(sent.messages.at(-1).content, 'tell me about Kolkata');
+    assert.match(sent.system, /Anamika/);
+    assert.match(sent.system, /CATALOGUE/);
+    assert.equal((await call(chatApi, { method: 'POST', body: { messages: [] } })).code, 400);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.ANTHROPIC_API_KEY;
+  }
 });
 
 test('without Redis: catalogue works, writes answer 503', async () => {

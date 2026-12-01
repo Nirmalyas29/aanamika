@@ -72,9 +72,9 @@ export default function Footer() {
             href={buildWhatsAppUrl(footer.chatMessage)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 text-xs font-extrabold transition"
+            className="inline-flex w-full sm:w-fit items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 text-xs font-extrabold transition"
           >
-            <WhatsAppIcon monochrome className="w-4 h-4" />
+            <WhatsAppIcon monochrome className="w-4 h-4 shrink-0" />
             <span>{footer.chatLabel}</span>
           </a>
         </div>
@@ -115,7 +115,7 @@ export default function Footer() {
               </button>
             </li>
             <li>
-              <button onClick={() => setWidget('faq')} className="hover:text-white transition">
+              <button onClick={() => setWidget('chat')} className="hover:text-white transition">
                 {footer.faqLabel}
               </button>
             </li>
@@ -140,7 +140,7 @@ export default function Footer() {
 
       {/* Bottom Copyright Bar */}
       <div className="border-t border-slate-800 py-4 px-4 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 pr-14 sm:pr-20">
           <span>© {new Date().getFullYear()} {footer.copyright}</span>
           <span className="text-slate-400 font-medium">
             {footer.bottomTagline}
