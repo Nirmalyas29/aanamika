@@ -9,7 +9,7 @@ export default function TopBar() {
   const { topbar } = useContent().content;
 
   return (
-    <div className="bg-[#1e4fa3] text-white text-xs py-2 px-4">
+    <div className="bg-blue-700 text-white text-xs py-2 px-4">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/40 text-[11px] font-semibold">

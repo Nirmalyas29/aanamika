@@ -2,6 +2,7 @@
 // uses normalizeContent() to check what is saved, so the two can never disagree.
 import { isDataImage, isValidDataImage } from './image-data.js';
 import { COLLECTION_KEYS, COLLECTION_TEXT, DEFAULT_CONTENT } from './content.js';
+import { THEME_NAMES } from './themes.js';
 
 export class ContentError extends Error {}
 
@@ -206,6 +207,141 @@ export const SCHEMA = [
     ]
   },
   {
+    key: 'shop',
+    label: 'Shop page & filters',
+    help: 'Words on the shop page, the sort menu and the filter panel. Use {count} and {left} where shown.',
+    fields: [
+      text('countLabel', 'Result count line (use {count})', { max: 80 }),
+      text('filtersTitle', 'Filter panel title', { max: 30 }),
+      text('resetLabel', 'Reset link', { max: 20 }),
+      text('budgetLabel', 'Price slider label', { max: 40 }),
+      text('allPricesLabel', 'Slider text when there is no price limit', { max: 30 }),
+      text('badgesTitle', 'Badges heading', { max: 40 }),
+      text('bestSellersLabel', 'Best sellers tick-box', { max: 40 }),
+      text('silkMarkLabel', 'Silk Mark tick-box', { max: 40 }),
+      text('savedLabel', 'Saved items tick-box', { max: 40 }),
+      text('sortFeatured', 'Sort option: featured', { max: 60 }),
+      text('sortPriceAsc', 'Sort option: price low to high', { max: 60 }),
+      text('sortPriceDesc', 'Sort option: price high to low', { max: 60 }),
+      text('sortDiscount', 'Sort option: biggest discount', { max: 60 }),
+      text('loadingText', 'Loading message', { max: 80 }),
+      text('emptyText', 'Message when nothing matches', { max: 120 }),
+      text('showMoreLabel', 'Show more button (use {left})', { max: 60 })
+    ]
+  },
+  {
+    key: 'product',
+    label: 'Product page',
+    help: 'The buy box, tabs and shelves on every product page. Use {title}, {sku}, {color}, {count} where shown.',
+    fields: [
+      text('homeLabel', 'Breadcrumb "Home"', { max: 30 }),
+      text('inStock', 'Stock line', { max: 60 }),
+      text('shareLabel', 'Share link button', { max: 30 }),
+      text('copiedLabel', 'Share link, after copying', { max: 30 }),
+      text('freeDelivery', 'Free delivery line', { max: 40 }),
+      text('deliveryLabel', 'Delivery line', { max: 40 }),
+      text('deliveringTo', '"Delivering to" text', { max: 40 }),
+      text('changeLabel', 'Change pincode link', { max: 30 }),
+      text('quantityLabel', 'Quantity label', { max: 30 }),
+      text('addToCartLabel', 'Add to cart button', { max: 30 }),
+      text('buyNowLabel', 'Buy now button', { max: 30 }),
+      text('offersTitle', 'Offers box heading', { max: 40 }),
+      text('viewCouponsLabel', 'View coupons link', { max: 40 }),
+      text('videoCheckLabel', 'Live video button', { max: 60 }),
+      area('videoCheckMessage', 'Message sent from the live video button', { rows: 2 }),
+      text('whatsappShareLabel', 'WhatsApp share button', { max: 40 }),
+      text('whatsappShareMessage', 'WhatsApp share message (the page link is added after it)', { max: 200 }),
+      text('trustPayment', 'Trust note 1', { max: 40 }),
+      text('trustExchange', 'Trust note 2', { max: 40 }),
+      text('highlightsTab', 'Tab: highlights', { max: 40 }),
+      text('specsTab', 'Tab: specifications', { max: 50 }),
+      text('reviewsTab', 'Tab: reviews (use {count})', { max: 50 }),
+      text('similarTitle', 'Similar products heading', { max: 50 }),
+      text('recentTitle', 'Recently viewed heading', { max: 50 })
+    ]
+  },
+  {
+    key: 'cart',
+    label: 'Cart, wishlist & 404',
+    help: 'Text on the cart drawer, cart page, wishlist page and the "page not found" screen. Use {count}, {city}, {pincode} where shown.',
+    fields: [
+      text('emptyTitle', 'Empty cart heading', { max: 60 }),
+      text('emptyText', 'Empty cart text', { max: 160 }),
+      text('shopNowLabel', 'Empty cart button', { max: 30 }),
+      text('drawerEmptyLabel', 'Empty cart drawer button', { max: 30 }),
+      text('deliverTo', 'Deliver-to line', { max: 60 }),
+      text('changeLabel', 'Change pincode button', { max: 30 }),
+      text('title', 'Cart heading (use {count})', { max: 40 }),
+      text('sellerLine', 'Seller line', { max: 60 }),
+      text('saveForLater', 'Save for later button', { max: 30 }),
+      text('removeLabel', 'Remove button', { max: 30 }),
+      text('placeOrderLabel', 'Place order button', { max: 30 }),
+      text('viewCartLabel', 'Drawer: view cart button', { max: 30 }),
+      text('checkoutLabel', 'Drawer: checkout button', { max: 30 }),
+      text('savedTitle', 'Saved items heading (use {count})', { max: 50 }),
+      text('moveToCart', 'Move to cart button', { max: 30 }),
+      text('alsoLovedTitle', 'Suggestions heading', { max: 60 }),
+      text('wishlistTitle', 'Wishlist heading (use {count})', { max: 50 }),
+      text('wishlistEmpty', 'Empty wishlist text', { max: 140 }),
+      text('wishlistBrowse', 'Empty wishlist button', { max: 30 }),
+      text('notFoundText', 'Page-not-found message', { max: 100 }),
+      text('notFoundButton', 'Page-not-found button', { max: 40 }),
+      text('loadingText', 'Loading message', { max: 60 })
+    ]
+  },
+  {
+    key: 'checkout',
+    label: 'Checkout & receipt',
+    help: 'The three checkout steps, the payment choices and the order receipt. Use {total} and {id} where shown.',
+    fields: [
+      text('emptyText', 'Empty cart message', { max: 100 }),
+      text('continueShopping', 'Empty cart button', { max: 40 }),
+      text('step1Title', 'Step 1 title', { max: 60 }),
+      text('step2Title', 'Step 2 title', { max: 60 }),
+      text('step3Title', 'Step 3 title', { max: 80 }),
+      text('changeLabel', 'Change link', { max: 20 }),
+      text('editCartLabel', 'Edit cart button', { max: 30 }),
+      text('continueLabel', 'Continue button', { max: 30 }),
+      list('paymentOptions', 'Payment choices', [
+        text('label', 'Choice', { max: 80, required: true }),
+        area('hint', 'Explanation', { max: 200, rows: 2 })
+      ], { itemLabel: 'label', maxItems: 5, minItems: 1 }),
+      text('placeOrderLabel', 'Place order button (use {total})', { max: 60 }),
+      text('placingLabel', 'Button text while placing', { max: 40 }),
+      text('receiptRef', 'Receipt heading (use {id})', { max: 60 }),
+      area('receiptSaved', 'Receipt note: order saved', { rows: 2 }),
+      area('receiptUnsaved', 'Receipt note: order not saved', { rows: 2 }),
+      text('sendWhatsApp', 'Send on WhatsApp button', { max: 60 }),
+      text('copyLabel', 'Copy summary button', { max: 40 }),
+      text('copiedLabel', 'Copy summary, after copying', { max: 40 })
+    ]
+  },
+  {
+    key: 'popups',
+    label: 'Track order, pincode & compare',
+    fields: [
+      text('trackTitle', 'Track order window title', { max: 60 }),
+      text('trackPlaceholder', 'Order reference box hint', { max: 80 }),
+      text('trackButton', 'Track button', { max: 20 }),
+      area('trackMessage', 'Message sent when tracking (use {id})', { rows: 2 }),
+      text('recentOrders', 'Recent orders heading', { max: 40 }),
+      text('openInWhatsApp', 'Open order button', { max: 30 }),
+      text('pincodeTitle', 'Pincode window title', { max: 60 }),
+      text('pincodePlaceholder', 'Pincode box hint', { max: 60 }),
+      text('applyLabel', 'Apply button', { max: 20 }),
+      text('compareBarText', 'Compare bar text (use {count})', { max: 60 }),
+      text('compareNow', 'Compare button', { max: 30 })
+    ]
+  },
+  {
+    key: 'theme',
+    label: 'Colours',
+    help: 'Pick the main colour of the whole site: buttons, links, banners and the top bar.',
+    fields: [
+      { key: 'palette', label: 'Main colour', type: 'select', options: THEME_NAMES, default: 'blue' }
+    ]
+  },
+  {
     key: 'footer',
     label: 'Footer',
     fields: [
@@ -283,6 +419,7 @@ function cleanValue(field, value, fallback, strict, where) {
     case 'list': {
       if (!Array.isArray(value)) return fail('must be a list');
       if (value.length > field.maxItems) return fail(`can have at most ${field.maxItems} entries`);
+      if (field.minItems && value.length < field.minItems) return fail(`needs at least ${field.minItems} entry`);
       const items = [];
       value.forEach((entry, index) => {
         if (!isObject(entry)) {

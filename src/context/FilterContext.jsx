@@ -7,7 +7,7 @@ export const useFilters = () => useContext(FilterContext);
 export const DEFAULT_FILTERS = {
   search: '',
   category: 'All',
-  maxPrice: 8000,
+  maxPrice: null, // null = no price limit
   onlySilkMark: false,
   onlyBestSellers: false,
   onlyWishlist: false,

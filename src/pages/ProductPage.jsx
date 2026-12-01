@@ -10,9 +10,11 @@ import ProductRow from '../components/catalog/ProductRow.jsx';
 import { useShop } from '../context/ShopContext.jsx';
 import { navigate } from '../hooks/useRoute.js';
 import { slugOf } from '../utils/catalog.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export default function ProductPage({ product }) {
   const { browse } = useFilters();
+  const { product: txt } = useContent().content;
   const reviews = useReviews(product.id);
   const { products, recent, pushRecent } = useShop();
   useEffect(() => pushRecent(product.id), [product.id]);
@@ -24,7 +26,7 @@ export default function ProductPage({ product }) {
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
       <nav className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-5">
-        <button onClick={() => browse()} className="hover:text-blue-600 font-medium">Home</button>
+        <button onClick={() => browse()} className="hover:text-blue-600 font-medium">{txt.homeLabel}</button>
         <ChevronRight className="w-3.5 h-3.5" />
         <button onClick={() => navigate(`/category/${slugOf(product.category)}`)} className="hover:text-blue-600 font-medium">
           {product.category}
@@ -41,8 +43,8 @@ export default function ProductPage({ product }) {
 
       <ProductTabs product={product} reviews={reviews} />
       <div className="mt-6 space-y-6">
-        <ProductRow title="Similar products" products={similar} to={`/category/${slugOf(product.category)}`} />
-        <ProductRow title="Recently viewed" products={viewed} />
+        <ProductRow title={txt.similarTitle} products={similar} to={`/category/${slugOf(product.category)}`} />
+        <ProductRow title={txt.recentTitle} products={viewed} />
       </div>
     </main>
   );

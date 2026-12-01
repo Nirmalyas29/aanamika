@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { LuCircleCheck as CheckCircle2 } from 'react-icons/lu';
 import Reviews from './Reviews.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
+import { fill } from '../../utils/fill.js';
 
 export default function ProductTabs({ product, reviews }) {
   const [tab, setTab] = useState('highlights');
+  const { product: txt } = useContent().content;
 
   return (
           <div className="mt-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2 border-b border-slate-200 pb-3 mb-4 overflow-x-auto">
               {[
-                ['highlights', 'Artisan Highlights'],
-                ['specs', 'Fabric & Loom Specifications'],
-                ['reviews', `Customer Reviews (${reviews.length})`]
+                ['highlights', txt.highlightsTab],
+                ['specs', txt.specsTab],
+                ['reviews', fill(txt.reviewsTab, { count: reviews.length })]
               ].map(([key, label]) => (
                 <button
                   key={key}

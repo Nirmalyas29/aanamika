@@ -1,4 +1,5 @@
-import React, { createContext, Fragment, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { THEMES } from '../../shared/themes.js';
 import { DEFAULT_CONTENT } from '../../shared/content.js';
 import { rulesFrom } from '../../shared/pricing.js';
 import { normalizeContent } from '../../shared/content-schema.js';
@@ -40,6 +41,13 @@ export function ContentProvider({ children }) {
   }, []);
 
   const rules = useMemo(() => rulesFrom(content), [content]);
+
+  // The admin's colour choice swaps the whole blue ramp that buttons, links and banners use.
+  useLayoutEffect(() => {
+    const ramp = THEMES[content.theme?.palette] ?? THEMES.blue;
+    const root = document.documentElement.style;
+    for (const [shade, hex] of Object.entries(ramp)) root.setProperty(`--color-blue-${shade}`, hex);
+  }, [content.theme?.palette]);
 
   // WhatsApp links are built while rendering, so set the number before the children draw.
   setSavedWhatsApp(content.contact.whatsapp);

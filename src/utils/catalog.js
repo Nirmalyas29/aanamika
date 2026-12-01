@@ -18,8 +18,8 @@ export function filterProducts(products, f, wishlist) {
     .filter(
       (p) =>
         (f.category === 'All' || p.category === f.category) &&
-        // the slider's top position means "8,000 and above"
-        (f.maxPrice >= 8000 || p.price <= f.maxPrice) &&
+        // maxPrice null = no limit (slider at its top)
+        (f.maxPrice == null || p.price <= f.maxPrice) &&
         (!f.onlySilkMark || p.silkMark) &&
         (!f.onlyBestSellers || p.isBestSeller) &&
         (!f.onlyWishlist || wishlist.includes(p.id)) &&

@@ -11,14 +11,13 @@ import { navigate } from '../hooks/useRoute.js';
 import { placeOrder } from '../services/orders.js';
 import { pincodeInfo } from '../data/pincodes.js';
 import { formatINR } from '../utils/format.js';
-
-const PAYMENT = [
-  ['Pay via WhatsApp (UPI / bank transfer)', 'Send your order on WhatsApp and we share a UPI link or QR to pay.'],
-  ['Live Video Call Fabric Check Before Dispatch', 'We show you the exact piece on a video call, then you pay by UPI or bank transfer.']
-];
+import { useContent } from '../context/ContentContext.jsx';
+import { fill } from '../utils/fill.js';
 
 export default function CheckoutPage() {
   const { lines, totals, appliedCoupon, clearBag, addOrder, pincode } = useShop();
+  const { checkout: txt } = useContent().content;
+  const PAYMENT = txt.paymentOptions.map((o) => [o.label, o.hint]);
   const [form, setForm] = useState({ name: '', phone: '', address: '', city: pincodeInfo(pincode).known ? pincodeInfo(pincode).city : '', pincode, preference: PAYMENT[0][0], notes: '' });
   const [step, setStep] = useState(1);
   const [placed, setPlaced] = useState(null);
@@ -29,8 +28,8 @@ export default function CheckoutPage() {
   if (lines.length === 0) {
     return (
       <main className="flex-1 flex flex-col items-center justify-center gap-3 py-24 text-center">
-        <p className="text-sm font-bold">Your cart is empty.</p>
-        <button onClick={() => navigate('/shop')} className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Continue shopping</button>
+        <p className="text-sm font-bold">{txt.emptyText}</p>
+        <button onClick={() => navigate('/shop')} className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">{txt.continueShopping}</button>
       </main>
     );
   }
@@ -52,7 +51,7 @@ export default function CheckoutPage() {
     <div className={`flex items-center gap-3 px-4 py-3 text-sm font-extrabold ${step === n ? 'bg-blue-600 text-white' : 'bg-white text-slate-700'}`}>
       <span className={`w-6 h-6 rounded text-xs flex items-center justify-center ${step === n ? 'bg-white text-blue-600' : 'bg-slate-100'}`}>{done ? <Check className="w-4 h-4 text-emerald-600" /> : n}</span>
       {title}
-      {done && step !== n && <button onClick={() => setStep(n)} className="ml-auto text-xs text-blue-600 font-bold">CHANGE</button>}
+      {done && step !== n && <button onClick={() => setStep(n)} className="ml-auto text-xs text-blue-600 font-bold">{txt.changeLabel}</button>}
     </div>
   );
 
@@ -60,13 +59,13 @@ export default function CheckoutPage() {
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid lg:grid-cols-12 gap-5 items-start">
       <div className="lg:col-span-8 space-y-3">
         <section className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-          {head(1, 'Delivery Address', step > 1)}
+          {head(1, txt.step1Title, step > 1)}
           {step === 1 && <div className="p-4"><AddressForm form={form} setForm={setForm} onNext={() => setStep(2)} /></div>}
           {step > 1 && <div className="px-4 py-3 text-xs text-slate-600"><b className="text-slate-900">{form.name}</b> • {form.phone}<br />{form.address}, {form.city} - {form.pincode}</div>}
         </section>
 
         <section className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-          {head(2, 'Order Summary', step > 2)}
+          {head(2, txt.step2Title, step > 2)}
           {step === 2 && (
             <div className="p-4 space-y-3">
               {lines.map((l) => (
@@ -77,15 +76,15 @@ export default function CheckoutPage() {
                 </div>
               ))}
               <div className="flex gap-2 pt-2">
-                <button onClick={() => navigate('/cart')} className="btn-soft px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Edit cart</button>
-                <button onClick={() => setStep(3)} className="px-8 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">Continue</button>
+                <button onClick={() => navigate('/cart')} className="btn-soft px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">{txt.editCartLabel}</button>
+                <button onClick={() => setStep(3)} className="px-8 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold">{txt.continueLabel}</button>
               </div>
             </div>
           )}
         </section>
 
         <section className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-          {head(3, 'Payment & WhatsApp Confirmation', false)}
+          {head(3, txt.step3Title, false)}
           {step === 3 && (
             <div className="p-4 space-y-3">
               {PAYMENT.map(([value, hint]) => (
@@ -96,7 +95,7 @@ export default function CheckoutPage() {
               ))}
               {error && <div role="alert" className="text-xs font-bold text-rose-600">{error}</div>}
               <button onClick={place} disabled={busy} className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">
-                <WhatsAppIcon monochrome className="w-5 h-5" /> {busy ? 'Placing order…' : `Place Order • ${formatINR(totals.total)}`}
+                <WhatsAppIcon monochrome className="w-5 h-5" /> {busy ? txt.placingLabel : fill(txt.placeOrderLabel, { total: formatINR(totals.total) })}
               </button>
             </div>
           )}

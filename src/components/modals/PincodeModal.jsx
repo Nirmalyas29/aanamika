@@ -3,21 +3,23 @@ import Modal from '../common/Modal.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { PINCODES } from '../../data/pincodes.js';
+import { useContent } from '../../context/ContentContext.jsx';
 
 export default function PincodeModal() {
   const { closeModal } = useUI();
   const { pincode, setPincode } = useShop();
+  const { popups: txt } = useContent().content;
   const [pincodeInput, setPincodeInput] = useState(pincode);
 
   return (
-    <Modal title="Check Delivery Pincode" onClose={closeModal} className="max-w-sm">
+    <Modal title={txt.pincodeTitle} onClose={closeModal} className="max-w-sm">
       <div className="flex gap-2">
         <input
           type="text"
           maxLength={6}
           value={pincodeInput}
           onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
-          placeholder="Enter 6-digit pincode"
+          placeholder={txt.pincodePlaceholder}
           className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
         />
         <button
@@ -29,7 +31,7 @@ export default function PincodeModal() {
           }}
           className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"
         >
-          Apply
+          {txt.applyLabel}
         </button>
       </div>
       <div className="flex flex-wrap gap-1.5 text-[11px]">
