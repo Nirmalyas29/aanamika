@@ -93,9 +93,9 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
   return (
     <section
       aria-label={faq.title}
-      className="w-[calc(100vw-1.5rem)] max-w-[24rem] bg-white rounded-3xl shadow-2xl shadow-fuchsia-900/30 border border-fuchsia-100 overflow-hidden flex flex-col"
+      className="w-[calc(100vw-1.5rem)] max-w-[24rem] h-[34rem] max-h-[calc(100dvh-8.5rem)] sm:max-h-[calc(100dvh-10.5rem)] bg-white rounded-3xl shadow-2xl shadow-fuchsia-900/30 border border-fuchsia-100 overflow-hidden flex flex-col"
     >
-      <div className="bg-gradient-to-r from-blue-700 to-blue-900 text-white px-4 py-3 flex items-center justify-between">
+      <div className="shrink-0 bg-gradient-to-r from-blue-700 to-blue-900 text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <Avatar className="w-9 h-9 text-base" />
           <div className="min-w-0">
@@ -111,7 +111,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
         </button>
       </div>
 
-      <div className="px-3 py-3 h-[min(46vh,22rem)] overflow-y-auto space-y-3 bg-gradient-to-b from-fuchsia-50/70 to-white text-[13px]" aria-live="polite">
+      <div className="px-3 py-3 flex-1 min-h-0 overflow-y-auto space-y-3 bg-gradient-to-b from-fuchsia-50/70 to-white text-[13px]" aria-live="polite">
         {messages.map((m, idx) => (
           <div key={idx} className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : ''}`}>
             {m.sender === 'bot' && <Avatar className="w-6 h-6 text-[11px] mt-0.5" />}
@@ -173,7 +173,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
         <div ref={end} />
       </div>
 
-      <div className="px-3 py-2 bg-white border-t border-fuchsia-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="shrink-0 px-3 py-2 bg-white border-t border-fuchsia-100 flex gap-1.5 overflow-x-auto no-scrollbar">
         {chips.map((chip) => (
           <button
             key={chip}
@@ -190,7 +190,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
           e.preventDefault();
           ask(input);
         }}
-        className="p-2.5 bg-white border-t border-fuchsia-100 flex items-center gap-2"
+        className="shrink-0 p-2.5 bg-white border-t border-fuchsia-100 flex items-center gap-2"
       >
         <input
           ref={field}
@@ -206,7 +206,7 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
           <Send className="w-4 h-4" />
         </button>
       </form>
-      <div className="pb-2 text-center text-[10px] text-slate-400 flex items-center justify-center gap-1">
+      <div className="shrink-0 pb-2 text-center text-[10px] text-slate-400 flex items-center justify-center gap-1">
         <Sparkles className="w-3 h-3" /> Anamika is an automated assistant
       </div>
     </section>
