@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   LuSlidersHorizontal as SlidersHorizontal,
   LuX as X,
@@ -8,41 +8,54 @@ import {
 import { useFilters } from '../../context/FilterContext.jsx';
 import { formatINR } from '../../utils/format.js';
 
-export default function FilterSidebar({ isOpen, onClose }) {
-  const { filters, setFilter, reset } = useFilters();
-  const [collapsed, setCollapsed] = useState(false);
+export default function FilterSidebar() {
+  const {
+    filters,
+    setFilter,
+    reset,
+    filtersOpen,
+    setFiltersOpen,
+    sidebarCollapsed,
+    toggleSidebar,
+  } = useFilters();
+
+  const open = filtersOpen;
+  const collapsed = sidebarCollapsed;
 
   return (
     <aside
       className={`
-        ${isOpen ? 'fixed inset-0 z-[60] bg-white p-5 overflow-y-auto' : 'hidden'}
-        lg:block lg:relative ${collapsed ? 'lg:w-10' : 'lg:w-64'} shrink-0
+        ${open ? 'fixed inset-0 z-[60] bg-white p-5 overflow-y-auto' : 'hidden'}
+        lg:block lg:relative shrink-0
+        ${collapsed ? 'lg:w-10' : 'lg:w-64'}
       `}
+      aria-label="Left sidebar"
     >
-      {/* Desktop Claude-style bar: toggle minimise / maximise sidebar */}
+      {/* Always-visible bar: open / close the left panel on every tab. */}
       <button
         type="button"
-        onClick={() => setCollapsed((v) => !v)}
+        onClick={toggleSidebar}
         className="
-          hidden lg:flex items-center justify-center
-          absolute -right-3 top-4 z-10
-          w-6 h-6 rounded-full
+          flex items-center justify-center
+          absolute right-1 top-3 z-20
+          w-7 h-7 rounded-md
           bg-white border border-slate-200 shadow-sm
-          text-slate-500 hover:text-slate-900 hover:bg-slate-50
+          text-slate-600 hover:text-slate-900 hover:bg-slate-50
         "
-        aria-label={collapsed ? 'Maximise sidebar' : 'Minimise sidebar'}
-        title={collapsed ? 'Maximise sidebar' : 'Minimise sidebar'}
+        aria-label={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
+        title={collapsed ? 'Open left sidebar' : 'Close left sidebar'}
         aria-expanded={!collapsed}
-        aria-controls="filters-sidebar-content"
+        aria-controls="left-sidebar-content"
       >
-        {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+        {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
       </button>
 
       <div
-        id="filters-sidebar-content"
+        id="left-sidebar-content"
         className={`
           ${collapsed ? 'lg:hidden' : ''}
           bg-white lg:rounded-2xl lg:border lg:border-slate-200 lg:p-4 space-y-5 lg:sticky lg:top-32
+          pr-8
         `}
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -54,8 +67,8 @@ export default function FilterSidebar({ isOpen, onClose }) {
             <button onClick={reset} className="text-xs text-blue-600 hover:underline font-semibold">
               Reset
             </button>
-            {isOpen && (
-              <button onClick={() => onClose()} className="p-1">
+            {open && (
+              <button onClick={() => setFiltersOpen(false)} className="p-1">
                 <X className="w-5 h-5" />
               </button>
             )}

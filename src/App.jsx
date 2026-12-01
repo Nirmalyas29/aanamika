@@ -11,6 +11,7 @@ import Footer from './components/layout/Footer.jsx';
 import CompareBar from './components/widgets/CompareBar.jsx';
 import FloatingWidgets from './components/widgets/FloatingWidgets.jsx';
 import BagDrawer from './components/cart/BagDrawer.jsx';
+import FilterSidebar from './components/catalog/FilterSidebar.jsx';
 import PincodeModal from './components/modals/PincodeModal.jsx';
 import TrackOrderModal from './components/modals/TrackOrderModal.jsx';
 import CompareModal from './components/modals/CompareModal.jsx';
@@ -54,15 +55,20 @@ function Layout() {
       <Announcement />
       <TopBar />
       <Header />
-      {name === 'home' && <HomePage />}
-      {name === 'shop' && <ShopPage />}
-      {(name === 'category' || name === 'collection') && <LandingPage key={name + param} kind={name} param={param} />}
-      {name === 'cart' && <CartPage />}
-      {name === 'checkout' && <CheckoutPage />}
-      {name === 'offers' && <OffersPage />}
-      {name === 'wishlist' && <WishlistPage />}
-      {name === 'product' && (product ? <ProductPage key={product.id} product={product} /> : <NotFoundPage loading={loading} />)}
-      {name === 'notfound' && <NotFoundPage loading={false} />}
+      <div className="flex flex-1 min-w-0">
+        <FilterSidebar />
+        <div className="flex-1 min-w-0">
+          {name === 'home' && <HomePage />}
+          {name === 'shop' && <ShopPage />}
+          {(name === 'category' || name === 'collection') && <LandingPage key={name + param} kind={name} param={param} />}
+          {name === 'cart' && <CartPage />}
+          {name === 'checkout' && <CheckoutPage />}
+          {name === 'offers' && <OffersPage />}
+          {name === 'wishlist' && <WishlistPage />}
+          {name === 'product' && (product ? <ProductPage key={product.id} product={product} /> : <NotFoundPage loading={loading} />)}
+          {name === 'notfound' && <NotFoundPage loading={false} />}
+        </div>
+      </div>
       <CompareBar />
       <Footer />
       <FloatingWidgets />
