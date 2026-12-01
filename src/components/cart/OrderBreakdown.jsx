@@ -1,9 +1,12 @@
 import React from 'react';
 import { formatINR } from '../../utils/format.js';
+import { useContent } from '../../context/ContentContext.jsx';
+import { fill } from '../../utils/fill.js';
 
 /** Items and the price breakdown of a saved order. Used by the receipt and by the admin Orders tab. */
 export default function OrderBreakdown({ order, compact = false }) {
   const { items, totals, coupon } = order;
+  const t = useContent().content.cart;
   const row = 'flex items-center justify-between gap-3';
   return (
     <div className={compact ? 'space-y-2 text-xs' : 'space-y-3 text-xs'}>
@@ -22,11 +25,11 @@ export default function OrderBreakdown({ order, compact = false }) {
         ))}
       </ul>
       <dl className="space-y-1 px-1 text-slate-600">
-        <div className={row}><dt>Subtotal</dt><dd>{formatINR(totals.subtotal)}</dd></div>
-        {totals.bulkDiscount > 0 && <div className={`${row} text-emerald-700`}><dt>Multi-piece savings</dt><dd>-{formatINR(totals.bulkDiscount)}</dd></div>}
-        {totals.couponDiscount > 0 && <div className={`${row} text-emerald-700`}><dt>Coupon {coupon}</dt><dd>-{formatINR(totals.couponDiscount)}</dd></div>}
-        <div className={row}><dt>Delivery</dt><dd>{totals.shipping > 0 ? formatINR(totals.shipping) : 'FREE'}</dd></div>
-        <div className={`${row} border-t border-slate-200 pt-1.5 text-sm font-extrabold text-slate-900`}><dt>Order total</dt><dd>{formatINR(totals.total)}</dd></div>
+        <div className={row}><dt>{t.subtotalLabel}</dt><dd>{formatINR(totals.subtotal)}</dd></div>
+        {totals.bulkDiscount > 0 && <div className={`${row} text-emerald-700`}><dt>{t.bulkShort}</dt><dd>-{formatINR(totals.bulkDiscount)}</dd></div>}
+        {totals.couponDiscount > 0 && <div className={`${row} text-emerald-700`}><dt>{fill(t.couponShort, { code: coupon })}</dt><dd>-{formatINR(totals.couponDiscount)}</dd></div>}
+        <div className={row}><dt>{t.deliveryShort}</dt><dd>{totals.shipping > 0 ? formatINR(totals.shipping) : t.freeWord}</dd></div>
+        <div className={`${row} border-t border-slate-200 pt-1.5 text-sm font-extrabold text-slate-900`}><dt>{t.orderTotal}</dt><dd>{formatINR(totals.total)}</dd></div>
       </dl>
     </div>
   );

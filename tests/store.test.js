@@ -11,7 +11,7 @@ import adminReviews from '../api/admin/reviews.js';
 import getContent from '../api/get-content.js';
 import saveContent from '../api/save-content.js';
 import { DEFAULT_CONTENT } from '../shared/content.js';
-import { normalizeContent, scrubCod } from '../shared/content-schema.js';
+import { normalizeContent, scrubCod, SCHEMA } from '../shared/content-schema.js';
 import { useMemoryRedis } from '../scripts/memory-redis.mjs';
 import { anamikaReply } from '../src/data/anamika.js';
 import { PRODUCTS } from '../shared/products.js';
@@ -245,6 +245,53 @@ test('site content: public read, admin-only save, validation, reset', async () =
 
   assert.equal((await call(saveContent, { method: 'DELETE', headers })).code, 200);
   assert.equal((await call(getContent, { method: 'GET' })).body.content.topbar.message, DEFAULT_CONTENT.topbar.message);
+});
+
+test('site content: every editable field has a default, and every default is editable', () => {
+  for (const section of SCHEMA) {
+    for (const field of section.fields) {
+      assert.ok(field.key in DEFAULT_CONTENT[section.key], `${section.key}.${field.key} has no default`);
+    }
+  }
+  for (const [key, values] of Object.entries(DEFAULT_CONTENT)) {
+    const section = SCHEMA.find((s) => s.key === key);
+    assert.ok(section, `${key} is not in the editor`);
+    for (const name of Object.keys(values)) assert.ok(section.fields.some((f) => f.key === name), `${key}.${name} cannot be edited`);
+  }
+  assert.deepEqual(normalizeContent(DEFAULT_CONTENT, { strict: true }), normalizeContent(DEFAULT_CONTENT));
+});
+
+test('site content: home layout, labels and size guide are saved and checked', async () => {
+  useMemoryRedis();
+  setAdminEnv();
+  const login = await call(sessionApi, { method: 'POST', body: LOGIN });
+  const headers = { cookie: login.headers['Set-Cookie'].split(';')[0] };
+  const edited = structuredClone(DEFAULT_CONTENT);
+  edited.layout.sections = [{ id: 'reviews', show: true }, { id: 'coupons', show: false }];
+  edited.layout.showTopBar = false;
+  edited.layout.tabs = [{ collection: 'wedding', label: 'Bridal' }];
+  edited.cardText.buyNow = 'Order now';
+  edited.sizeGuide.rows.push({ size: '3XL', bust: '46"', waist: '42"', length: '47"' });
+  edited.collections['wedding:tone'] = 'rose';
+  const save = (patch) => call(saveContent, { method: 'POST', headers, body: { content: patch(structuredClone(edited)) } });
+  assert.equal((await save((c) => c)).code, 200);
+
+  const after = (await call(getContent, { method: 'GET' })).body.content;
+  assert.deepEqual(after.layout.sections, [{ id: 'reviews', show: true }, { id: 'coupons', show: false }]);
+  assert.equal(after.layout.showTopBar, false);
+  assert.equal(after.layout.tabs[0].label, 'Bridal');
+  assert.equal(after.cardText.buyNow, 'Order now');
+  assert.equal(after.sizeGuide.rows.at(-1).size, '3XL');
+  assert.equal(after.collections['wedding:tone'], 'rose');
+  assert.equal(after.cardText.addToCart, DEFAULT_CONTENT.cardText.addToCart, 'untouched labels keep their default');
+
+  assert.equal((await save((c) => ((c.layout.sections[0].id = 'nonsense'), c))).code, 400, 'unknown section');
+  assert.equal((await save((c) => ((c.layout.showHero = 'yes'), c))).code, 400, 'on/off must be true or false');
+  assert.equal((await save((c) => ((c.layout.tabs[0].collection = 'nope'), c))).code, 400, 'unknown collection');
+  assert.equal((await save((c) => ((c.hero.slides = 99), c))).code, 400, 'too many slides');
+  assert.equal((await save((c) => ((c.footer.links = [{ label: 'x', link: 'javascript:1' }]), c))).code, 400, 'script links refused');
+  assert.equal((await save((c) => ((c.collections['wedding:tone'] = 'purple'), c))).code, 400);
+  await call(saveContent, { method: 'DELETE', headers });
 });
 
 test('site content: saved coupons and delivery rules decide real order totals', async () => {

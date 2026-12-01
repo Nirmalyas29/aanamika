@@ -40,7 +40,7 @@ const MODALS = {
 function Layout() {
   const { products, loading } = useShop();
   const { modal } = useUI();
-  const { seo } = useContent().content;
+  const { seo, layout } = useContent().content;
   const { name, param, slug } = useRoute();
   const product = products.find((p) => p.slug === slug);
   const Modal = MODALS[modal];
@@ -54,7 +54,7 @@ function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Announcement />
-      <TopBar />
+      {layout.showTopBar && <TopBar />}
       <Header />
       <div className="flex flex-1 min-w-0">
         {['shop', 'category', 'collection'].includes(name) && <FilterSidebar />}

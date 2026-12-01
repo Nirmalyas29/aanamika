@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { LuHeart as Heart, LuFlame as Flame, LuAward as Award } from 'react-icons/lu';
 import TextileArt from '../common/TextileArt.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
 
 export default function Gallery({ product }) {
   const { wishlist, toggleWishlist } = useShop();
+  const { product: txt, cardText } = useContent().content;
   const [angle, setAngle] = useState(0);
 
   return (
@@ -21,13 +23,13 @@ export default function Gallery({ product }) {
           {product.isBestSeller && (
             <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-[11px] font-bold flex items-center gap-1">
               <Flame className="w-3.5 h-3.5 text-amber-400" />
-              {product.bestSellerRank || 'Best Seller'}
+              {product.bestSellerRank || cardText.bestSellerBadge}
             </span>
           )}
           {product.silkMark && (
             <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1">
               <Award className="w-3.5 h-3.5" />
-              Silk Mark Certified
+              {txt.silkMarkBadge}
             </span>
           )}
         </div>
@@ -47,7 +49,7 @@ export default function Gallery({ product }) {
 
       {/* Thumbnails */}
       <div className="flex sm:flex-col gap-2 justify-center sm:justify-start">
-        {['Full Drape', 'Zari Zoom', 'Weave Detail', 'Pallu View'].map((label, idx) => (
+        {txt.thumbnails.map((label, idx) => (
           <button
             key={label}
             onClick={() => setAngle(idx)}

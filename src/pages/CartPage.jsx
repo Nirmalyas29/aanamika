@@ -53,7 +53,7 @@ export default function CartPage() {
                         <span className="text-xs font-bold text-emerald-700">{discountPercent(item)}% off</span>
                       </div>
                     </div>
-                    <div className="hidden sm:block text-xs text-slate-600 text-right shrink-0">Delivery {delivery.eta}<div className="text-emerald-700 font-semibold">Free over {formatINR(rules.freeDeliveryMin)}</div></div>
+                    <div className="hidden sm:block text-xs text-slate-600 text-right shrink-0">{fill(txt.itemDelivery, { eta: delivery.eta })}<div className="text-emerald-700 font-semibold">{fill(txt.itemFreeOver, { amount: formatINR(rules.freeDeliveryMin) })}</div></div>
                   </div>
                   <div className="flex flex-wrap items-center gap-4 mt-3 text-xs font-bold">
                     <div className="flex items-center gap-2">

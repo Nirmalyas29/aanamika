@@ -13,6 +13,7 @@ export default function ContentPanel({ database, onExpired }) {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState('');
 
   const fail = useCallback((err) => (err.status === 401 ? onExpired() : setError(err.message)), [onExpired]);
 
@@ -39,10 +40,14 @@ export default function ContentPanel({ database, onExpired }) {
   if (!draft) return error ? <p role="alert" className="text-sm font-bold text-rose-600">{error}</p> : <p className="text-sm text-slate-500">Loading…</p>;
 
   const section = SCHEMA.find((s) => s.key === sectionKey);
-  const setField = (key, value) => {
+  const setField = (sKey, key, value) => {
     setNote('');
-    setDraft({ ...draft, [sectionKey]: { ...draft[sectionKey], [key]: value } });
+    setDraft({ ...draft, [sKey]: { ...draft[sKey], [key]: value } });
   };
+  const q = query.trim().toLowerCase();
+  const hits = q
+    ? SCHEMA.map((s) => ({ s, fields: s.fields.filter((f) => `${f.label} ${s.label} ${f.key}`.toLowerCase().includes(q)) })).filter((h) => h.fields.length)
+    : [];
 
   const run = async (action, done) => {
     setBusy(true);
@@ -64,13 +69,21 @@ export default function ContentPanel({ database, onExpired }) {
   return (
     <div className="grid lg:grid-cols-[220px_1fr] gap-4 pb-24">
       <nav aria-label="Site content sections" className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar lg:sticky lg:top-4 lg:self-start">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search any text or setting…"
+          aria-label="Search site content"
+          className="min-w-[180px] lg:min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
+        />
         {SCHEMA.map((s) => (
           <button
             key={s.key}
-            onClick={() => setSectionKey(s.key)}
-            aria-current={s.key === sectionKey}
+            onClick={() => { setSectionKey(s.key); setQuery(''); }}
+            aria-current={s.key === sectionKey && !q}
             className={`text-left whitespace-nowrap lg:whitespace-normal px-3 py-2 rounded-lg text-xs font-bold border ${
-              s.key === sectionKey ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+              s.key === sectionKey && !q ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             {s.label}{dot(s.key)}
@@ -78,15 +91,30 @@ export default function ContentPanel({ database, onExpired }) {
         ))}
       </nav>
 
-      <section className={`${card} space-y-4`}>
-        <div>
-          <h2 className="font-bold">{section.label}</h2>
-          {section.help && <p className="text-xs text-slate-500 mt-1">{section.help}</p>}
-        </div>
-        {section.fields.map((field) => (
-          <Field key={field.key} field={field} value={draft[sectionKey][field.key]} onChange={(v) => setField(field.key, v)} />
-        ))}
-      </section>
+      {q ? (
+        <section className={`${card} space-y-5`}>
+          <h2 className="font-bold">Search results for “{query.trim()}”</h2>
+          {hits.length === 0 && <p className="text-xs text-slate-500">Nothing matches. Try another word, such as “button”, “cart” or “footer”.</p>}
+          {hits.map(({ s, fields }) => (
+            <div key={s.key} className="space-y-3">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{s.label}</div>
+              {fields.map((field) => (
+                <Field key={`${s.key}-${field.key}`} field={{ ...field, key: `${s.key}-${field.key}` }} value={draft[s.key][field.key]} onChange={(v) => setField(s.key, field.key, v)} />
+              ))}
+            </div>
+          ))}
+        </section>
+      ) : (
+        <section className={`${card} space-y-4`}>
+          <div>
+            <h2 className="font-bold">{section.label}</h2>
+            {section.help && <p className="text-xs text-slate-500 mt-1">{section.help}</p>}
+          </div>
+          {section.fields.map((field) => (
+            <Field key={field.key} field={field} value={draft[sectionKey][field.key]} onChange={(v) => setField(sectionKey, field.key, v)} />
+          ))}
+        </section>
+      )}
 
       <div className="fixed bottom-0 inset-x-0 z-10 bg-white/95 backdrop-blur border-t border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">

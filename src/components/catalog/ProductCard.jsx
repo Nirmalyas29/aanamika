@@ -4,9 +4,12 @@ import TextileArt from '../common/TextileArt.jsx';
 import { useShop } from '../../context/ShopContext.jsx';
 import { navigate, productPath } from '../../hooks/useRoute.js';
 import { formatINR, discountPercent, ratingOf, reviewCountOf, stockLeft } from '../../utils/format.js';
+import { useContent } from '../../context/ContentContext.jsx';
+import { fill } from '../../utils/fill.js';
 
 export default function ProductCard({ product, viewMode }) {
   const { addItem, inCart, wishlist, toggleWishlist, compareIds, toggleCompare, rules } = useShop();
+  const { cardText: t } = useContent().content;
   const discountPct = discountPercent(product);
   const isWishlisted = wishlist.includes(product.id);
   const isCompared = compareIds.includes(product.id);
@@ -24,22 +27,22 @@ export default function ProductCard({ product, viewMode }) {
         <TextileArt pattern={product.pattern} palette={product.palette} image={product.image} alt={product.title} />
 
         <div className="absolute top-3 left-3 flex flex-col gap-1">
-          {product.isBestSeller && <span className="px-2 py-0.5 rounded-md bg-slate-900/90 text-white text-[10px] font-bold">Best Seller</span>}
-          <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">{discountPct}% OFF</span>
+          {product.isBestSeller && <span className="px-2 py-0.5 rounded-md bg-slate-900/90 text-white text-[10px] font-bold">{t.bestSellerBadge}</span>}
+          <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">{fill(t.offBadge, { percent: discountPct })}</span>
         </div>
 
         <div className="absolute top-3 right-3 flex flex-col gap-1.5">
           <button
             onClick={(e) => { e.stopPropagation(); toggleWishlist(product.id); }}
             className="p-2 rounded-full bg-white/90 hover:bg-white shadow border border-slate-200"
-            title="Save to Wishlist"
+            title={t.wishlistTitle}
           >
             <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-700'}`} />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); toggleCompare(product.id); }}
             className={`p-2 rounded-full shadow border ${isCompared ? 'bg-blue-600 text-white border-blue-600' : 'bg-white/90 text-slate-700 border-slate-200 hover:bg-white'}`}
-            title="Compare Weave"
+            title={t.compareTitle}
           >
             <Scale className="w-4 h-4" />
           </button>
@@ -47,7 +50,7 @@ export default function ProductCard({ product, viewMode }) {
 
         <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between text-[10px] font-bold">
           <span className="px-2 py-0.5 rounded bg-white/95 text-slate-800 shadow-sm">{product.fabric}</span>
-          <span className="px-2 py-0.5 rounded bg-slate-900/85 text-white flex items-center gap-1"><Eye className="w-3 h-3" /> View Details</span>
+          <span className="px-2 py-0.5 rounded bg-slate-900/85 text-white flex items-center gap-1"><Eye className="w-3 h-3" /> {t.viewDetails}</span>
         </div>
       </div>
 
@@ -66,12 +69,12 @@ export default function ProductCard({ product, viewMode }) {
           <div className="flex flex-wrap items-baseline gap-x-2 mt-2">
             <span className="text-lg font-extrabold text-slate-900">{formatINR(product.price)}</span>
             <span className="text-xs text-slate-400 line-through">{formatINR(product.mrp)}</span>
-            <span className="text-[11px] font-bold text-emerald-700">{discountPct}% off</span>
+            <span className="text-[11px] font-bold text-emerald-700">{fill(t.offText, { percent: discountPct })}</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            {product.price >= rules.freeDeliveryMin ? <span className="font-semibold text-emerald-700">Free Delivery</span> : `+ ${formatINR(rules.deliveryFee)} delivery`}
+            {product.price >= rules.freeDeliveryMin ? <span className="font-semibold text-emerald-700">{t.freeDelivery}</span> : fill(t.extraDelivery, { fee: formatINR(rules.deliveryFee) })}
           </div>
-          {left && <div className="text-[11px] font-bold text-rose-600 mt-1">Only {left} left</div>}
+          {left && <div className="text-[11px] font-bold text-rose-600 mt-1">{fill(t.onlyLeft, { left })}</div>}
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
@@ -82,13 +85,13 @@ export default function ProductCard({ product, viewMode }) {
             }`}
           >
             <Cart className="w-3.5 h-3.5" />
-            <span>{added ? 'Go to Cart' : 'Add to Cart'}</span>
+            <span>{added ? t.goToCart : t.addToCart}</span>
           </button>
           <button
             onClick={() => { if (!added) addItem(product); navigate('/checkout'); }}
             className="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition"
           >
-            Buy Now
+            {t.buyNow}
           </button>
         </div>
       </div>

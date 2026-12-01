@@ -32,7 +32,7 @@ export default function BuyBox({ product, color, size }) {
           <button
             onClick={share}
         className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1"
-            title="Copy Product Link"
+            title={txt.shareTitle}
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>{copied ? txt.copiedLabel : txt.shareLabel}</span>

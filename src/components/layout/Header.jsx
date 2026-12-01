@@ -10,6 +10,7 @@ import { categoryCounts, filterProducts, slugOf } from '../../utils/catalog.js';
 import { pincodeInfo } from '../../data/pincodes.js';
 import { useFilters, DEFAULT_FILTERS } from '../../context/FilterContext.jsx';
 import { productPath } from '../../hooks/useRoute.js';
+import { fill } from '../../utils/fill.js';
 
 export default function Header() {
   const { products, totals, wishlist, orders, pincode } = useShop();
@@ -38,7 +39,7 @@ export default function Header() {
           <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
           <div className="leading-tight">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Deliver to {pincode}
+              {fill(header.deliverTo, { pincode })}
             </div>
             <div className="text-xs font-bold text-slate-900 truncate max-w-[140px]">
               {pincodeInfo(pincode).city}
@@ -58,7 +59,7 @@ export default function Header() {
                 if (!isShop) navigate('/shop');
               }}
               placeholder={header.searchPlaceholder}
-              aria-label="Search products"
+              aria-label={header.searchAria}
               onFocus={() => setFocus(true)}
               onBlur={() => setTimeout(() => setFocus(false), 150)}
               className="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
@@ -97,13 +98,13 @@ export default function Header() {
             className="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
           >
             <Package className="w-4 h-4 text-blue-600" />
-            <span>Orders ({orders.length})</span>
+            <span>{fill(header.ordersLabel, { count: orders.length })}</span>
           </button>
 
           <button
             onClick={() => navigate('/wishlist')}
             className="relative p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition"
-            title="Saved Wishlist"
+            title={header.wishlistTitle}
           >
             <Heart className={`w-5 h-5 ${wishlist.length ? 'fill-rose-500 text-rose-500' : ''}`} />
             {wishlist.length > 0 && (
@@ -118,7 +119,7 @@ export default function Header() {
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
           >
             <ShoppingBag className="w-4 h-4 text-emerald-400" />
-            <span className="hidden sm:inline">Cart</span>
+            <span className="hidden sm:inline">{header.cartLabel}</span>
             <span className="px-1.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-xs font-extrabold">
               {totals.units}
             </span>
@@ -127,10 +128,11 @@ export default function Header() {
       </div>
 
       {/* Sub-Navigation Department Strip */}
+      {(header.showCategoryStrip || header.showQuickLinks) && (
       <div className="border-t border-slate-100 bg-white">
         <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar text-xs font-semibold">
           <div className="flex items-center gap-2 shrink-0">
-            {categories.map(([cat, count]) => (
+            {header.showCategoryStrip && categories.map(([cat, count]) => (
               <button
                 key={cat}
                 onClick={() => (cat === 'All' ? browse({ category: 'All' }) : navigate(`/category/${slugOf(cat)}`))}
@@ -140,8 +142,8 @@ export default function Header() {
               </button>
             ))}
           </div>
-          <div className="hidden lg:flex items-center gap-3 shrink-0 text-[11px]">
-            {header.quickLinks.map((q) => (
+          <div className="hidden lg:flex items-center gap-3 shrink-0 text-[11px] ml-auto">
+            {header.showQuickLinks && header.quickLinks.map((q) => (
               <a
                 key={q.label + q.link}
                 href={q.link}
@@ -156,6 +158,7 @@ export default function Header() {
           </div>
         </div>
       </div>
+      )}
     </header>
   );
 }

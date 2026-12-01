@@ -51,10 +51,19 @@ containing `W` are not stored). The admin panel logs in but cannot save anything
 
 - **Log in** at `/admin` with `ADMIN_ID` and `ADMIN_PASSWORD`. The eye icon in the password box shows or hides what you type.
   Changing any of the three variables logs every admin out.
-- **Site content:** edit the text, links, logo, favicon, announcement bar, promo banners, customer quotes, footer, FAQ,
-  WhatsApp number and menu, coupons, delivery fee and multi-piece savings. Press **Save changes**; the live store updates
-  immediately. **Reset to defaults** brings back the original text (products, orders and reviews are not touched).
-  Everything you can edit is listed in `shared/content-schema.js`, and the original text is in `shared/content.js`.
+- **Site content:** every word, label, link, picture and colour on the storefront can be edited here. Use the search box
+  at the top of the list to find any text (try "button", "cart" or "footer"). The sections cover:
+  brand, logo and favicon; page title; announcement bar; top bar; header and menu; hero banner (how many best sellers,
+  how fast they rotate, show or hide the side panel); **Home page layout** (show, hide and re-order every home section,
+  the trending tabs, the collection tiles, how many products each part shows); product cards and category pages;
+  size guide (table and text); promo banners; customer quotes; collection pages (title, text and banner colour);
+  offers page; prices, delivery, multi-piece savings and coupons; WhatsApp number and menu; the Anamika chatbot;
+  shop filters; product page (buy box, tabs, review form); cart, price details and coupon box; checkout and address
+  form; pop-ups; main colour; footer (trust points, links, social links, policies).
+  Press **Save changes**; the live store updates immediately. **Reset to defaults** brings back the original text
+  (products, orders and reviews are not touched). Everything you can edit is listed in `shared/content-schema.js`,
+  and the original text is in `shared/content.js`. To make a new piece of text editable, add it to both files and read
+  it in the component with `useContent()`.
 - **Anamika chatbot:** works out of the box with built-in answers. To let her chat about anything, add `ANTHROPIC_API_KEY` in Vercel (optional `CHAT_MODEL`). Without it nothing breaks.
 - **Orders:** see details, filter by status, change status, message the customer, delete.
 - **Products:** add, edit, delete. Photos are links, or files you put in `public/`.

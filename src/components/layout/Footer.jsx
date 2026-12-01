@@ -8,6 +8,7 @@ import { categoryCounts } from '../../utils/catalog.js';
 import { useFilters } from '../../context/FilterContext.jsx';
 import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
 import { useContent } from '../../context/ContentContext.jsx';
+import { navigate } from '../../hooks/useRoute.js';
 
 // Icon and colour for each of the four trust points, in order.
 const TRUST_ICONS = [
@@ -16,6 +17,13 @@ const TRUST_ICONS = [
   [Video, 'bg-emerald-600/20 text-emerald-400'],
   [Award, 'bg-amber-500/20 text-amber-400']
 ];
+
+// Internal links ('/shop') stay in the app; anything else opens in a new tab.
+const linkProps = (link) => {
+  if (link.startsWith('/')) return { onClick: (e) => { e.preventDefault(); navigate(link); } };
+  if (link.startsWith('#') || link.startsWith('tel:') || link.startsWith('mailto:')) return {};
+  return { target: '_blank', rel: 'noreferrer' };
+};
 
 export default function Footer() {
   const { products } = useShop();
@@ -68,6 +76,13 @@ export default function Footer() {
           <p className="text-xs text-slate-400 leading-relaxed">
             {footer.about}
           </p>
+          {footer.social.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {footer.social.map((s) => (
+                <a key={s.label + s.link} href={s.link} {...linkProps(s.link)} className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-500 transition">{s.label}</a>
+              ))}
+            </div>
+          )}
           <a
             href={buildWhatsAppUrl(footer.chatMessage)}
             target="_blank"
@@ -124,6 +139,11 @@ export default function Footer() {
                 {footer.pincodeLabel}
               </button>
             </li>
+            {footer.links.map((l) => (
+              <li key={l.label + l.link}>
+                <a href={l.link} {...linkProps(l.link)} className="hover:text-white transition">{l.label}</a>
+              </li>
+            ))}
           </ul>
         </div>
 

@@ -197,8 +197,8 @@ export default function AnamikaChat({ open, onClose, messages, setMessages }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Message Anamika…"
-          aria-label="Message Anamika"
+          placeholder={faq.inputPlaceholder}
+          aria-label={faq.inputPlaceholder}
           maxLength={300}
           className="flex-1 min-w-0 text-[13px] px-3.5 py-2.5 rounded-full bg-fuchsia-50 focus:bg-white border border-fuchsia-100 focus:border-fuchsia-400 focus:outline-none"
         />

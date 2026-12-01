@@ -71,7 +71,7 @@ export default function CheckoutPage() {
               {lines.map((l) => (
                 <div key={`${l.id}-${l.color}-${l.size}`} className="flex gap-3 text-xs">
                   <div className="w-14 h-16 rounded-lg overflow-hidden shrink-0"><TextileArt pattern={l.pattern} palette={l.palette} image={l.image} alt={l.title} /></div>
-                  <div className="flex-1 min-w-0"><div className="font-bold line-clamp-2">{l.title}</div><div className="text-slate-500">{l.color} • {l.size} • Qty {l.qty}</div></div>
+                  <div className="flex-1 min-w-0"><div className="font-bold line-clamp-2">{l.title}</div><div className="text-slate-500">{l.color} • {l.size} • {txt.qtyLabel} {l.qty}</div></div>
                   <div className="font-extrabold">{formatINR(l.price * l.qty)}</div>
                 </div>
               ))}

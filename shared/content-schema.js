@@ -9,6 +9,24 @@ export class ContentError extends Error {}
 const TONES = ['rose', 'amber', 'emerald', 'blue', 'indigo', 'fuchsia', 'slate'];
 const BANNER_TONES = ['blue', 'rose', 'emerald', 'amber', 'indigo', 'fuchsia', 'slate'];
 
+const HOME_SECTION_LABELS = {
+  banners: 'Promo banners',
+  usps: 'Four highlights (free delivery, UPI…)',
+  categories: 'Shop by category circles',
+  coupons: 'Coupons strip',
+  deals: 'Deals of the day row',
+  tiles: 'Collection tiles',
+  tabs: 'Trending tabs with products',
+  categoryRows: 'One product row per category',
+  reviews: 'Customer quotes',
+  more: 'More to love (all products)',
+  help: 'Green WhatsApp help button'
+};
+const HOME_SECTIONS = Object.keys(HOME_SECTION_LABELS);
+const COLLECTION_LABELS = Object.fromEntries(COLLECTION_KEYS.map((k) => [k, COLLECTION_TEXT[k][0]]));
+const COLLECTION_TONES = ['default', ...BANNER_TONES];
+
+const bool = (key, label, extra = {}) => ({ key, label, type: 'bool', default: true, ...extra });
 const text = (key, label, extra = {}) => ({ key, label, type: 'text', max: 200, ...extra });
 const area = (key, label, extra = {}) => ({ key, label, type: 'textarea', max: 800, rows: 3, ...extra });
 const link = (key, label, extra = {}) => ({
@@ -70,6 +88,13 @@ export const SCHEMA = [
     fields: [
       text('searchPlaceholder', 'Search box hint', { max: 140 }),
       text('searchButton', 'Search button label', { max: 20 }),
+      text('searchAria', 'Search box name for screen readers', { max: 60 }),
+      text('deliverTo', '"Deliver to" line (use {pincode})', { max: 60 }),
+      text('ordersLabel', 'Orders button (use {count})', { max: 40 }),
+      text('wishlistTitle', 'Heart icon tooltip', { max: 40 }),
+      text('cartLabel', 'Cart button label', { max: 20 }),
+      bool('showCategoryStrip', 'Show the category strip under the header'),
+      bool('showQuickLinks', 'Show the quick links on the right of that strip'),
       list('quickLinks', 'Quick links (right side of the category strip)', [
         text('label', 'Label', { max: 30, required: true }),
         link('link', 'Link', { required: true }),
@@ -88,7 +113,84 @@ export const SCHEMA = [
       text('panelTitle', 'Right panel heading', { max: 60 }),
       text('panelTag', 'Right panel tag', { max: 30 }),
       text('rankLabel', 'Label after #1, #2… on the cards', { max: 30 }),
-      text('addToCartLabel', 'Add to cart button', { max: 30 })
+      text('addToCartLabel', 'Add to cart button', { max: 30 }),
+      text('saveLabel', 'Saving line (use {amount})', { max: 40 }),
+      int('slides', 'How many best sellers to rotate', { min: 1, max: 8, default: 4 }),
+      int('seconds', 'Seconds before the next product', { min: 2, max: 60, default: 6 }),
+      bool('showPanel', 'Show the right-hand panel of best sellers')
+    ]
+  },
+  {
+    key: 'layout',
+    label: 'Home page layout',
+    help: 'Choose which parts of the home page show and in what order. Use the arrows to move a section, untick "Show" to hide it.',
+    fields: [
+      bool('showTopBar', 'Show the top bar (offer strip above the logo)'),
+      bool('showHero', 'Show the big hero banner'),
+      list('sections', 'Home page sections, top to bottom', [
+        { key: 'id', label: 'Section', type: 'select', options: HOME_SECTIONS, optionLabels: HOME_SECTION_LABELS, default: 'banners' },
+        bool('show', 'Show')
+      ], { itemLabel: 'id', maxItems: 14 }),
+      list('tabs', 'Trending tabs (in the "tabs" section)', [
+        { key: 'collection', label: 'Products shown', type: 'select', options: COLLECTION_KEYS, optionLabels: COLLECTION_LABELS, default: 'best-sellers' },
+        text('label', 'Tab name', { max: 30, required: true })
+      ], { itemLabel: 'label', maxItems: 6 }),
+      int('tabProducts', 'Products shown under the tabs', { min: 1, max: 24, default: 8 }),
+      list('tiles', 'Collection tiles (in the "tiles" section)', [
+        { key: 'collection', label: 'Collection', type: 'select', options: COLLECTION_KEYS, optionLabels: COLLECTION_LABELS, default: 'wedding' }
+      ], { itemLabel: 'collection', maxItems: 9 }),
+      int('couponCount', 'Coupons shown in the coupons strip', { min: 1, max: 12, default: 6 }),
+      int('categoryRows', 'Category rows shown', { min: 0, max: 20, default: 6 }),
+      int('moreStart', '"More to love": products shown first', { min: 4, max: 60, default: 12 }),
+      int('moreStep', '"More to love": products added by "Load more"', { min: 4, max: 60, default: 12 })
+    ]
+  },
+  {
+    key: 'cardText',
+    label: 'Product cards & category pages',
+    help: 'Labels on every product card and on category / collection pages. Use {percent}, {fee}, {left}, {count} where shown.',
+    fields: [
+      text('bestSellerBadge', 'Best seller badge', { max: 30 }),
+      text('offBadge', 'Discount badge on the photo (use {percent})', { max: 30 }),
+      text('offText', 'Discount text beside the price (use {percent})', { max: 30 }),
+      text('viewDetails', '"View details" tag on the photo', { max: 30 }),
+      text('wishlistTitle', 'Heart button tooltip', { max: 40 }),
+      text('compareTitle', 'Compare button tooltip', { max: 40 }),
+      text('freeDelivery', 'Free delivery line', { max: 40 }),
+      text('extraDelivery', 'Delivery fee line (use {fee})', { max: 40 }),
+      text('onlyLeft', 'Low stock line (use {left})', { max: 40 }),
+      text('goToCart', 'Button when already in cart', { max: 30 }),
+      text('addToCart', 'Add to cart button', { max: 30 }),
+      text('buyNow', 'Buy now button', { max: 30 }),
+      text('categoryTag', 'Small word above a category page title', { max: 30 }),
+      text('collectionTag', 'Small word above a collection page title', { max: 30 }),
+      text('productsCount', 'Product count under the title (use {count})', { max: 40 }),
+      text('allTab', 'First fabric tab', { max: 20 }),
+      text('sortBy', '"Sort by" label', { max: 20 }),
+      text('sortPopular', 'Sort: popular', { max: 30 }),
+      text('sortPriceAsc', 'Sort: price low to high', { max: 40 }),
+      text('sortPriceDesc', 'Sort: price high to low', { max: 40 }),
+      text('sortDiscount', 'Sort: biggest discount', { max: 40 }),
+      text('loadingText', 'Loading message', { max: 40 }),
+      text('emptyText', 'Message when a page has no products', { max: 100 }),
+      text('bestAcrossTitle', 'Heading of the best-sellers row on category pages', { max: 60 })
+    ]
+  },
+  {
+    key: 'sizeGuide',
+    label: 'Size guide',
+    help: 'The pop-up that opens from "Size & Drape Guide" on product pages. Four columns; add or remove rows freely.',
+    fields: [
+      text('title', 'Pop-up title', { max: 60, required: true }),
+      area('intro', 'Text above the table', { max: 400, rows: 3 }),
+      lines('columns', 'Table headings (4, one per line)', { max: 30, maxItems: 4 }),
+      list('rows', 'Table rows', [
+        text('size', 'First column', { max: 20, required: true }),
+        text('bust', 'Second column', { max: 20 }),
+        text('waist', 'Third column', { max: 20 }),
+        text('length', 'Fourth column', { max: 20 })
+      ], { itemLabel: 'size', maxItems: 15 }),
+      area('note', 'Note under the table (optional)', { max: 300, rows: 2 })
     ]
   },
   {
@@ -110,6 +212,7 @@ export const SCHEMA = [
       text('categoriesTitle', '"Shop by category" heading', { max: 60 }),
       text('couponsTitle', 'Coupons heading', { max: 60 }),
       text('couponsLink', 'Coupons link label', { max: 30 }),
+      text('copiedLabel', 'Text on a coupon after copying', { max: 20 }),
       text('dealsTitle', 'Deals row heading', { max: 60 }),
       text('dealsSubtitle', 'Deals row sub-heading', { max: 100 }),
       text('moreTitle', '"More to love" heading', { max: 60 }),
@@ -133,7 +236,8 @@ export const SCHEMA = [
       text('categorySubtitle', 'Sentence under every category page title', { max: 200 }),
       ...COLLECTION_KEYS.flatMap((key) => [
         text(`${key}:title`, `${COLLECTION_TEXT[key][0]} · title`, { max: 80, required: true }),
-        text(`${key}:sub`, `${COLLECTION_TEXT[key][0]} · description`, { max: 160 })
+        text(`${key}:sub`, `${COLLECTION_TEXT[key][0]} · description`, { max: 160 }),
+        { key: `${key}:tone`, label: `${COLLECTION_TEXT[key][0]} · banner colour`, type: 'select', options: COLLECTION_TONES, default: 'default' }
       ])
     ]
   },
@@ -144,7 +248,12 @@ export const SCHEMA = [
       text('title', 'Heading', { max: 60, required: true }),
       area('intro', 'Intro (use {freeDelivery} for the free-delivery amount)', { max: 300, rows: 2 }),
       text('multiTitle', 'Multi-piece box heading', { max: 80 }),
-      area('multiText', 'Multi-piece box text', { max: 300, rows: 2 })
+      area('multiText', 'Multi-piece box text', { max: 300, rows: 2 }),
+      text('copyApply', 'Copy & apply button', { max: 30 }),
+      text('appliedNote', 'Note when applied (use {code})', { max: 80 }),
+      text('copiedNote', 'Note when only copied (use {code}, {message})', { max: 100 }),
+      text('goToCart', 'Button when the cart has items', { max: 30 }),
+      text('startShopping', 'Button when the cart is empty', { max: 30 })
     ]
   },
   {
@@ -199,6 +308,7 @@ export const SCHEMA = [
       text('deliveryKeywords', 'Delivery keywords (comma separated)', { max: 200 }),
       area('deliveryReply', 'Delivery answer (use {pincode})', { rows: 3 }),
       area('fallback', 'Answer when nothing matches', { rows: 3 }),
+      text('inputPlaceholder', 'Message box hint', { max: 60 }),
       list('items', 'Questions & answers', [
         text('q', 'Question', { max: 160, required: true }),
         area('a', 'Answer', { max: 700, rows: 4, required: true }),
@@ -257,7 +367,31 @@ export const SCHEMA = [
       text('specsTab', 'Tab: specifications', { max: 50 }),
       text('reviewsTab', 'Tab: reviews (use {count})', { max: 50 }),
       text('similarTitle', 'Similar products heading', { max: 50 }),
-      text('recentTitle', 'Recently viewed heading', { max: 50 })
+      text('recentTitle', 'Recently viewed heading', { max: 50 }),
+      text('skuLabel', '"SKU" label', { max: 20 }),
+      text('priceNote', 'Small note under the price', { max: 160 }),
+      text('shadeLabel', 'Colour chooser label', { max: 40 }),
+      text('sizeLabel', 'Size chooser label', { max: 40 }),
+      text('sizeGuideLink', 'Size guide link', { max: 40 }),
+      text('bulkTitle', 'Multi-piece savings box heading', { max: 80 }),
+      text('oneUnit', 'Multi-piece box: one piece', { max: 20 }),
+      text('tierLabel', 'Multi-piece box: tier (use {units}, {percent})', { max: 60 }),
+      text('perPiece', 'Per piece suffix', { max: 12 }),
+      text('reviewCountOne', 'Review count, one review (use {count})', { max: 40 }),
+      text('reviewCountMany', 'Review count, many reviews (use {count})', { max: 40 }),
+      text('silkMarkBadge', 'Silk Mark badge on the photo', { max: 40 }),
+      lines('thumbnails', 'Names of the 4 small photos (one per line)', { max: 20, maxItems: 4 }),
+      text('shareTitle', 'Share button tooltip', { max: 40 }),
+      text('reviewsEmpty', 'Text when there are no reviews', { max: 100 }),
+      text('reviewFormTitle', 'Review form heading', { max: 50 }),
+      text('reviewName', 'Review form: name hint', { max: 40 }),
+      text('reviewCity', 'Review form: city hint', { max: 40 }),
+      text('reviewRating', 'Review form: rating label', { max: 30 }),
+      text('reviewComment', 'Review form: comment hint', { max: 120 }),
+      text('reviewSubmit', 'Review form: send button', { max: 30 }),
+      text('reviewSending', 'Review form: button while sending', { max: 30 }),
+      text('reviewThanks', 'Review form: thank-you message', { max: 140 }),
+      text('reviewError', 'Review form: error message', { max: 140 })
     ]
   },
   {
@@ -286,7 +420,37 @@ export const SCHEMA = [
       text('wishlistBrowse', 'Empty wishlist button', { max: 30 }),
       text('notFoundText', 'Page-not-found message', { max: 100 }),
       text('notFoundButton', 'Page-not-found button', { max: 40 }),
-      text('loadingText', 'Loading message', { max: 60 })
+      text('loadingText', 'Loading message', { max: 60 }),
+      text('itemDelivery', 'Cart line: delivery (use {eta})', { max: 60 }),
+      text('itemFreeOver', 'Cart line: free delivery note (use {amount})', { max: 60 }),
+      text('priceTitle', 'Price box heading', { max: 40 }),
+      text('priceOne', 'Price line, one item (use {count})', { max: 40 }),
+      text('priceMany', 'Price line, many items (use {count})', { max: 40 }),
+      text('discountLabel', 'Discount line', { max: 30 }),
+      text('bulkSavings', 'Multi-piece line (use {percent})', { max: 60 }),
+      text('couponLine', 'Coupon line (use {code})', { max: 40 }),
+      text('couponPending', 'Coupon not yet valid note (use {code}, {amount})', { max: 160 }),
+      text('deliveryCharges', 'Delivery charges line', { max: 40 }),
+      text('freeWord', 'Word shown when delivery is free', { max: 20 }),
+      text('totalAmount', 'Total line', { max: 40 }),
+      text('youSave', 'Savings line (use {amount})', { max: 80 }),
+      text('freeBarLocked', 'Free delivery bar (use {amount})', { max: 80 }),
+      text('freeBarUnlocked', 'Free delivery bar when unlocked', { max: 80 }),
+      text('drawerTotal', 'Cart drawer total label', { max: 20 }),
+      text('couponBoxTitle', 'Coupon box heading', { max: 40 }),
+      text('couponPlaceholder', 'Coupon code box hint', { max: 40 }),
+      text('couponApply', 'Coupon apply button', { max: 20 }),
+      text('couponListApply', 'Apply link on a listed coupon', { max: 20 }),
+      text('couponRemove', 'Remove coupon link', { max: 20 }),
+      text('couponUnlock', 'Coupon locked note (use {amount})', { max: 80 }),
+      text('couponInvalid', 'Message: coupon not valid', { max: 100 }),
+      text('couponMin', 'Message: bag too small (use {amount}, {code})', { max: 120 }),
+      text('couponApplied', 'Message: coupon applied (use {code})', { max: 80 }),
+      text('subtotalLabel', 'Receipt: subtotal', { max: 30 }),
+      text('bulkShort', 'Receipt: multi-piece savings', { max: 40 }),
+      text('couponShort', 'Receipt: coupon (use {code})', { max: 40 }),
+      text('deliveryShort', 'Receipt: delivery', { max: 30 }),
+      text('orderTotal', 'Receipt: order total', { max: 30 })
     ]
   },
   {
@@ -302,6 +466,16 @@ export const SCHEMA = [
       text('changeLabel', 'Change link', { max: 20 }),
       text('editCartLabel', 'Edit cart button', { max: 30 }),
       text('continueLabel', 'Continue button', { max: 30 }),
+      text('qtyLabel', 'Quantity word in the summary', { max: 20 }),
+      text('nameLabel', 'Address form: name', { max: 40 }),
+      text('namePlaceholder', 'Address form: name example', { max: 60 }),
+      text('phoneLabel', 'Address form: mobile', { max: 40 }),
+      text('phonePlaceholder', 'Address form: mobile example', { max: 40 }),
+      text('addressLabel', 'Address form: address', { max: 80 }),
+      text('cityLabel', 'Address form: city', { max: 30 }),
+      text('pincodeLabel', 'Address form: pincode', { max: 30 }),
+      text('notesLabel', 'Address form: notes', { max: 60 }),
+      text('deliverButton', 'Address form: button', { max: 40 }),
       list('paymentOptions', 'Payment choices', [
         text('label', 'Choice', { max: 80, required: true }),
         area('hint', 'Explanation', { max: 200, rows: 2 })
@@ -330,7 +504,12 @@ export const SCHEMA = [
       text('pincodePlaceholder', 'Pincode box hint', { max: 60 }),
       text('applyLabel', 'Apply button', { max: 20 }),
       text('compareBarText', 'Compare bar text (use {count})', { max: 60 }),
-      text('compareNow', 'Compare button', { max: 30 })
+      text('compareNow', 'Compare button', { max: 30 }),
+      text('compareTitle', 'Compare window title', { max: 60 }),
+      text('fabricLabel', 'Compare: fabric', { max: 20 }),
+      text('weaveLabel', 'Compare: weave', { max: 20 }),
+      text('originLabel', 'Compare: origin', { max: 20 }),
+      text('orderOnWa', 'Compare: order button', { max: 30 })
     ]
   },
   {
@@ -363,7 +542,15 @@ export const SCHEMA = [
       lines('policies', 'Policy lines (one per line)', { max: 120, maxItems: 8 }),
       text('studioHours', 'Studio hours line', { max: 120 }),
       text('copyright', 'Copyright text (the year is added automatically)', { max: 120 }),
-      text('bottomTagline', 'Bottom right line', { max: 160 })
+      text('bottomTagline', 'Bottom right line', { max: 160 }),
+      list('links', 'Extra links (added under Customer Care)', [
+        text('label', 'Label', { max: 50, required: true }),
+        link('link', 'Link', { required: true })
+      ], { itemLabel: 'label', maxItems: 10 }),
+      list('social', 'Social links (shown under the about text)', [
+        text('label', 'Name (Instagram, Facebook…)', { max: 30, required: true }),
+        link('link', 'Link', { required: true })
+      ], { itemLabel: 'label', maxItems: 8 })
     ]
   }
 ];
@@ -400,6 +587,8 @@ function cleanValue(field, value, fallback, strict, where) {
       }
       return clean;
     }
+    case 'bool':
+      return typeof value === 'boolean' ? value : fail('must be on or off');
     case 'digits': {
       const clean = String(value ?? '').replace(/\D/g, '');
       if (clean && (clean.length < 10 || clean.length > 15)) return fail('needs country code + number (10 to 15 digits)');
@@ -448,6 +637,7 @@ function cleanValue(field, value, fallback, strict, where) {
 
 function emptyFor(field) {
   if (field.default !== undefined) return field.default;
+  if (field.type === 'bool') return false;
   if (field.type === 'int') return field.min ?? 0;
   if (field.type === 'select') return field.options[0];
   return '';

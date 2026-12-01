@@ -43,13 +43,21 @@ export function Field({ field, value, onChange }) {
       break;
     case 'select':
       control = (
-        <select id={id} value={value ?? field.options[0]} onChange={(e) => onChange(e.target.value)} className={`${input} capitalize`}>
-          {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+        <select id={id} value={value ?? field.options[0]} onChange={(e) => onChange(e.target.value)} className={`${input} ${field.optionLabels ? '' : 'capitalize'}`}>
+          {field.options.map((o) => <option key={o} value={o}>{field.optionLabels?.[o] ?? o}</option>)}
         </select>
       );
       break;
     case 'list':
       return <ListField field={field} value={value ?? []} onChange={onChange} />;
+    case 'bool':
+      return (
+        <label htmlFor={id} className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer py-1">
+          <input id={id} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-slate-900" />
+          <span>{field.label}</span>
+          {field.help && <span className="font-normal text-slate-500">{field.help}</span>}
+        </label>
+      );
     default:
       control = (
         <input
@@ -83,7 +91,12 @@ function ListField({ field, value, onChange }) {
     copy.splice(index + delta, 0, item);
     onChange(copy);
   };
-  const title = (item, i) => String(item[field.itemLabel] ?? '').slice(0, 40) || `Entry ${i + 1}`;
+  const labelField = field.fields.find((sub) => sub.key === field.itemLabel);
+  const title = (item, i) => {
+    const raw = item[field.itemLabel];
+    const shown = labelField?.optionLabels?.[raw] ?? raw;
+    return String(shown ?? '').slice(0, 40) || `Entry ${i + 1}`;
+  };
 
   return (
     <fieldset className="space-y-2">

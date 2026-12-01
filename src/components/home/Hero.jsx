@@ -6,26 +6,27 @@ import { useShop } from '../../context/ShopContext.jsx';
 import { navigate, productPath } from '../../hooks/useRoute.js';
 import { formatINR } from '../../utils/format.js';
 import { useContent } from '../../context/ContentContext.jsx';
+import { fill } from '../../utils/fill.js';
 
 export default function Hero() {
   const { products, addItem } = useShop();
   const { hero } = useContent().content;
-  const flagged = products.filter((p) => p.isBestSeller).slice(0, 4);
-  const bestSellers = flagged.length ? flagged : products.slice(0, 4);
+  const flagged = products.filter((p) => p.isBestSeller).slice(0, hero.slides);
+  const bestSellers = flagged.length ? flagged : products.slice(0, hero.slides);
   const [index, setHeroIdx] = useState(0);
   const heroIdx = index % bestSellers.length;
   const currentHeroProduct = bestSellers[heroIdx];
 
   useEffect(() => {
-    const timer = setInterval(() => setHeroIdx((i) => i + 1), 6000);
+    const timer = setInterval(() => setHeroIdx((i) => i + 1), hero.seconds * 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [hero.seconds]);
 
   return (
     <section className="bg-gradient-to-br from-slate-900 via-blue-900 to-blue-700 text-white border-b border-blue-900">
       <div className="max-w-7xl mx-auto px-4 py-7 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left Flagship Best-Seller Spotlight */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className={`${hero.showPanel ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5`}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold">
               <Flame className="w-3.5 h-3.5" />
@@ -49,7 +50,7 @@ export default function Hero() {
               {formatINR(currentHeroProduct.mrp)}
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-              Save {formatINR(currentHeroProduct.mrp - currentHeroProduct.price)}
+              {fill(hero.saveLabel, { amount: formatINR(currentHeroProduct.mrp - currentHeroProduct.price) })}
             </span>
           </div>
 
@@ -85,7 +86,7 @@ export default function Hero() {
         </div>
 
         {/* Right: Current Best-Selling Products Interactive Grid inside Hero */}
-        <div className="lg:col-span-5 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
+        {hero.showPanel && <div className="lg:col-span-5 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
@@ -133,7 +134,7 @@ export default function Hero() {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

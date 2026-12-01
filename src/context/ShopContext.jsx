@@ -4,13 +4,14 @@ import { useProducts } from '../hooks/useProducts.js';
 import { priceBag, findCoupon, MAX_QTY } from '../../shared/pricing.js';
 import { useContent } from './ContentContext.jsx';
 import { formatINR } from '../utils/format.js';
+import { fill } from '../utils/fill.js';
 
 const ShopContext = createContext(null);
 export const useShop = () => useContext(ShopContext);
 
 export function ShopProvider({ children }) {
   const { products, loading } = useProducts();
-  const { rules } = useContent();
+  const { rules, content } = useContent();
   const [cart, setCart] = usePersistentState('aanamika:cart', []);
   const [wishlist, setWishlist] = usePersistentState('aanamika:wishlist', []);
   const [orders, setOrders] = usePersistentState('aanamika:orders', []);
@@ -58,12 +59,12 @@ export function ShopProvider({ children }) {
   const applyCoupon = (raw) => {
     const code = String(raw).trim().toUpperCase();
     const coupon = findCoupon(rules, code);
-    if (!coupon) return { ok: false, message: 'That coupon code is not valid.' };
+    if (!coupon) return { ok: false, message: content.cart.couponInvalid };
     if (totals.subtotal < coupon.min) {
-      return { ok: false, message: `Add items worth ${formatINR(coupon.min - totals.subtotal)} more to use ${code}.` };
+      return { ok: false, message: fill(content.cart.couponMin, { amount: formatINR(coupon.min - totals.subtotal), code }) };
     }
     setAppliedCoupon(coupon.code);
-    return { ok: true, message: `Coupon ${code} applied!` };
+    return { ok: true, message: fill(content.cart.couponApplied, { code }) };
   };
 
   const toggleWishlist = (id) => setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));

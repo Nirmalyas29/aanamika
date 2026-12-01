@@ -26,6 +26,7 @@ const collections = {};
 for (const key of COLLECTION_KEYS) {
   collections[`${key}:title`] = COLLECTION_TEXT[key][0];
   collections[`${key}:sub`] = COLLECTION_TEXT[key][1];
+  collections[`${key}:tone`] = 'default';
 }
 
 export const DEFAULT_CONTENT = {
@@ -56,6 +57,13 @@ export const DEFAULT_CONTENT = {
   header: {
     searchPlaceholder: 'Search Silk Mark Banarasi, Dhakai Jamdani, Nakshi Kantha, Kurtas...',
     searchButton: 'Search',
+    searchAria: 'Search products',
+    deliverTo: 'Deliver to {pincode}',
+    ordersLabel: 'Orders ({count})',
+    wishlistTitle: 'Saved Wishlist',
+    cartLabel: 'Cart',
+    showCategoryStrip: true,
+    showQuickLinks: true,
     quickLinks: [
       { label: 'Deals', link: '/collection/deals', tone: 'rose' },
       { label: 'Coupons', link: '/offers', tone: 'amber' },
@@ -70,7 +78,87 @@ export const DEFAULT_CONTENT = {
     panelTitle: 'Current Best-Selling Weaves',
     panelTag: 'Studio Picks',
     rankLabel: 'Best Seller',
-    addToCartLabel: 'Add to Cart'
+    addToCartLabel: 'Add to Cart',
+    saveLabel: 'Save {amount}',
+    slides: 4,
+    seconds: 6,
+    showPanel: true
+  },
+  layout: {
+    showTopBar: true,
+    showHero: true,
+    sections: [
+      { id: 'banners', show: true },
+      { id: 'usps', show: true },
+      { id: 'categories', show: true },
+      { id: 'coupons', show: true },
+      { id: 'deals', show: true },
+      { id: 'tiles', show: true },
+      { id: 'tabs', show: true },
+      { id: 'categoryRows', show: true },
+      { id: 'reviews', show: true },
+      { id: 'more', show: true },
+      { id: 'help', show: true }
+    ],
+    tabs: [
+      { collection: 'best-sellers', label: 'Top Picks' },
+      { collection: 'new-arrivals', label: 'New Arrivals' },
+      { collection: 'deals', label: 'Hot Deals' },
+      { collection: 'under-999', label: 'Under ₹999' },
+      { collection: 'silk-mark', label: 'Silk Mark' }
+    ],
+    tabProducts: 8,
+    tiles: [
+      { collection: 'wedding' },
+      { collection: 'festive' },
+      { collection: 'summer' },
+      { collection: 'winter' },
+      { collection: 'gifting' },
+      { collection: 'under-499' }
+    ],
+    couponCount: 6,
+    categoryRows: 6,
+    moreStart: 12,
+    moreStep: 12
+  },
+  cardText: {
+    bestSellerBadge: 'Best Seller',
+    offBadge: '{percent}% OFF',
+    offText: '{percent}% off',
+    viewDetails: 'View Details',
+    wishlistTitle: 'Save to Wishlist',
+    compareTitle: 'Compare Weave',
+    freeDelivery: 'Free Delivery',
+    extraDelivery: '+ {fee} delivery',
+    onlyLeft: 'Only {left} left',
+    goToCart: 'Go to Cart',
+    addToCart: 'Add to Cart',
+    buyNow: 'Buy Now',
+    categoryTag: 'Category',
+    collectionTag: 'Collection',
+    productsCount: '{count} products',
+    allTab: 'All',
+    sortBy: 'Sort By',
+    sortPopular: 'Popular',
+    sortPriceAsc: 'Price: Low to High',
+    sortPriceDesc: 'Price: High to Low',
+    sortDiscount: 'Biggest Discount',
+    loadingText: 'Loading…',
+    emptyText: 'Nothing here yet. Check back soon.',
+    bestAcrossTitle: 'Best sellers across the store'
+  },
+  sizeGuide: {
+    title: 'Saree & Kurta Size Guide',
+    intro: 'All full-length sarees measure 5.50 meters plus an attached 0.80-meter unstitched blouse piece (total 6.30m) unless noted otherwise.',
+    columns: ['Kurta Size', 'Bust (in)', 'Waist (in)', 'Length (in)'],
+    rows: [
+      { size: 'S', bust: '36"', waist: '32"', length: '44"' },
+      { size: 'M', bust: '38"', waist: '34"', length: '44"' },
+      { size: 'L', bust: '40"', waist: '36"', length: '45"' },
+      { size: 'XL', bust: '42"', waist: '38"', length: '45"' },
+      { size: 'XXL', bust: '44"', waist: '40"', length: '46"' }
+    ],
+    note: ''
   },
   home: {
     banners: [],
@@ -83,6 +171,7 @@ export const DEFAULT_CONTENT = {
     categoriesTitle: 'Shop by Category',
     couponsTitle: 'Coupons for You',
     couponsLink: 'All offers',
+    copiedLabel: 'Copied!',
     dealsTitle: 'Deals of the Day',
     dealsSubtitle: 'Biggest discounts, ending tonight',
     moreTitle: 'More to Love',
@@ -106,7 +195,12 @@ export const DEFAULT_CONTENT = {
     title: 'Offers & Coupons',
     intro: 'Stack multi-piece savings with a coupon. Delivery is free on orders over {freeDelivery}.',
     multiTitle: 'Multi-piece savings (automatic)',
-    multiText: 'Buy 2 or more pieces and save 10%; buy 5 or more and save 18%. Applied before your coupon.'
+    multiText: 'Buy 2 or more pieces and save 10%; buy 5 or more and save 18%. Applied before your coupon.',
+    copyApply: 'Copy & apply',
+    appliedNote: '{code} applied to your cart.',
+    copiedNote: '{code} copied. {message}',
+    goToCart: 'Go to cart',
+    startShopping: 'Start shopping'
   },
   store: {
     freeDeliveryMin: FREE_DELIVERY_MIN,
@@ -134,6 +228,7 @@ export const DEFAULT_CONTENT = {
     chips: ['Show best sellers', 'Sarees under ₹2,000', 'How do I pay?', 'Any coupons?'],
     deliveryKeywords: 'deliver, delivery, ship, shipping, pincode, days',
     deliveryReply: 'We deliver across 26,000+ Indian pincodes in 2–5 business days. Your current pincode ({pincode}) is serviceable, and we confirm the exact dispatch timeline on WhatsApp.',
+    inputPlaceholder: 'Message Anamika…',
     fallback: 'I am not sure about that one, but our handloom specialist can help right away on WhatsApp. You can also ask me about products, prices, coupons, payments, Silk Mark, delivery, video calls or bulk discounts.',
     items: [
       {
@@ -210,7 +305,31 @@ export const DEFAULT_CONTENT = {
     specsTab: 'Fabric & Loom Specifications',
     reviewsTab: 'Customer Reviews ({count})',
     similarTitle: 'Similar products',
-    recentTitle: 'Recently viewed'
+    recentTitle: 'Recently viewed',
+    skuLabel: 'SKU',
+    priceNote: 'Inclusive of all taxes • Direct weaver price • Pay via UPI on WhatsApp',
+    shadeLabel: 'Select Weave Shade:',
+    sizeLabel: 'Size / Cut:',
+    sizeGuideLink: 'Size & Drape Guide',
+    bulkTitle: 'Multi-Piece & Boutique Bulk Savings',
+    oneUnit: '1 Unit',
+    tierLabel: '{units}+ Units ({percent}% Off)',
+    perPiece: '/pc',
+    reviewCountOne: '{count} Customer Review',
+    reviewCountMany: '{count} Customer Reviews',
+    silkMarkBadge: 'Silk Mark Certified',
+    thumbnails: ['Full Drape', 'Zari Zoom', 'Weave Detail', 'Pallu View'],
+    shareTitle: 'Copy Product Link',
+    reviewsEmpty: 'No reviews yet. Be the first to share yours.',
+    reviewFormTitle: 'Share Your Review',
+    reviewName: 'Your Name',
+    reviewCity: 'City',
+    reviewRating: 'Rating',
+    reviewComment: 'Tell other shoppers about the fabric, drape and service...',
+    reviewSubmit: 'Post Review',
+    reviewSending: 'Sending…',
+    reviewThanks: 'Thank you! Your review will appear once it is approved.',
+    reviewError: 'Could not send your review right now. Please try again later.'
   },
   cart: {
     emptyTitle: 'Your cart is empty',
@@ -234,7 +353,37 @@ export const DEFAULT_CONTENT = {
     wishlistBrowse: 'Browse products',
     notFoundText: 'We could not find that page.',
     notFoundButton: 'Back to the store',
-    loadingText: 'Loading…'
+    loadingText: 'Loading…',
+    itemDelivery: 'Delivery {eta}',
+    itemFreeOver: 'Free over {amount}',
+    priceTitle: 'Price Details',
+    priceOne: 'Price ({count} item)',
+    priceMany: 'Price ({count} items)',
+    discountLabel: 'Discount',
+    bulkSavings: 'Multi-piece savings ({percent}%)',
+    couponLine: 'Coupon ({code})',
+    couponPending: 'Coupon {code} is not applied yet. Add {amount} more to use it.',
+    deliveryCharges: 'Delivery Charges',
+    freeWord: 'FREE',
+    totalAmount: 'Total Amount',
+    youSave: 'You will save {amount} on this order',
+    freeBarLocked: 'Add {amount} more for free delivery',
+    freeBarUnlocked: 'You have unlocked free delivery!',
+    drawerTotal: 'Total',
+    couponBoxTitle: 'Offers & Coupons',
+    couponPlaceholder: 'Enter coupon code',
+    couponApply: 'Apply',
+    couponListApply: 'APPLY',
+    couponRemove: 'Remove',
+    couponUnlock: 'Add {amount} more to unlock',
+    couponInvalid: 'That coupon code is not valid.',
+    couponMin: 'Add items worth {amount} more to use {code}.',
+    couponApplied: 'Coupon {code} applied!',
+    subtotalLabel: 'Subtotal',
+    bulkShort: 'Multi-piece savings',
+    couponShort: 'Coupon {code}',
+    deliveryShort: 'Delivery',
+    orderTotal: 'Order total'
   },
   checkout: {
     emptyText: 'Your cart is empty.',
@@ -245,6 +394,16 @@ export const DEFAULT_CONTENT = {
     changeLabel: 'CHANGE',
     editCartLabel: 'Edit cart',
     continueLabel: 'Continue',
+    qtyLabel: 'Qty',
+    nameLabel: 'Full Name',
+    namePlaceholder: 'e.g., Nirmalya Sengupta',
+    phoneLabel: 'Mobile Number',
+    phonePlaceholder: '+91 98300 XXXXX',
+    addressLabel: 'Address (House No., Street, Landmark)',
+    cityLabel: 'City',
+    pincodeLabel: 'Pincode',
+    notesLabel: 'Delivery notes (optional)',
+    deliverButton: 'Deliver to this address',
     paymentOptions: [
       { label: 'Pay via WhatsApp (UPI / bank transfer)', hint: 'Send your order on WhatsApp and we share a UPI link or QR to pay.' },
       { label: 'Live Video Call Fabric Check Before Dispatch', hint: 'We show you the exact piece on a video call, then you pay by UPI or bank transfer.' }
@@ -269,7 +428,12 @@ export const DEFAULT_CONTENT = {
     pincodePlaceholder: 'Enter 6-digit pincode',
     applyLabel: 'Apply',
     compareBarText: '{count} Selected to Compare',
-    compareNow: 'Compare Now'
+    compareNow: 'Compare Now',
+    compareTitle: 'Compare Handloom Weaves',
+    fabricLabel: 'Fabric:',
+    weaveLabel: 'Weave:',
+    originLabel: 'Origin:',
+    orderOnWa: 'Order on WA'
   },
   theme: {
     palette: 'blue'
@@ -299,6 +463,8 @@ export const DEFAULT_CONTENT = {
     ],
     studioHours: 'Studio Hours: Mon–Sun, 10:00 AM – 9:00 PM IST',
     copyright: 'Aanamika Handloom & Handcraft. All rights reserved.',
-    bottomTagline: 'Zero Payment Gateway • WhatsApp Direct Checkout • UPI Payment'
+    bottomTagline: 'Zero Payment Gateway • WhatsApp Direct Checkout • UPI Payment',
+    links: [],
+    social: []
   }
 };

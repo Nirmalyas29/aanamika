@@ -14,7 +14,7 @@ export default function OffersPage() {
   const use = (code) => {
     navigator.clipboard?.writeText(code).catch(() => {});
     const r = applyCoupon(code);
-    setNote(r.ok ? `${code} applied to your cart.` : `${code} copied. ${r.message}`);
+    setNote(r.ok ? fill(offers.appliedNote, { code }) : fill(offers.copiedNote, { code, message: r.message }));
   };
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
@@ -30,7 +30,7 @@ export default function OffersPage() {
             <p className="text-xs text-slate-600 flex-1">{c.desc}</p>
             <div className="flex items-center justify-between gap-2">
               <span className="px-2 py-1 rounded bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold">{c.code}</span>
-              <button onClick={() => use(c.code)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-600"><Copy className="w-3.5 h-3.5" /> Copy &amp; apply</button>
+              <button onClick={() => use(c.code)} className="inline-flex items-center gap-1 text-xs font-bold text-blue-600"><Copy className="w-3.5 h-3.5" /> {offers.copyApply}</button>
             </div>
           </div>
         ))}
@@ -38,7 +38,7 @@ export default function OffersPage() {
       <div className="bg-white rounded-2xl border border-slate-200 p-5 text-sm">
         <h2 className="font-extrabold mb-2">{offers.multiTitle}</h2>
         <p className="text-slate-600">{offers.multiText}</p>
-        <button onClick={() => navigate(totals.units ? '/cart' : '/shop')} className="mt-4 px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">{totals.units ? 'Go to cart' : 'Start shopping'}</button>
+        <button onClick={() => navigate(totals.units ? '/cart' : '/shop')} className="mt-4 px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">{totals.units ? offers.goToCart : offers.startShopping}</button>
       </div>
     </main>
   );

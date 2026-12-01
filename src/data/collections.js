@@ -1,4 +1,5 @@
 import { discountPercent } from '../utils/format.js';
+import { BANNER_TONES } from './tones.js';
 
 const text = (p) => `${p.title} ${p.fabric} ${p.weave} ${p.category}`;
 const match = (re) => (products) => products.filter((p) => re.test(text(p)));
@@ -9,6 +10,12 @@ export const collectionText = (content, key) => ({
   title: content.collections[`${key}:title`] || COLLECTIONS[key].title,
   sub: content.collections[`${key}:sub`] ?? COLLECTIONS[key].sub
 });
+
+/** Banner colour of a collection: the admin's choice, or the built-in colour. */
+export const collectionTone = (content, key) => {
+  const chosen = content.collections[`${key}:tone`];
+  return chosen && chosen !== 'default' && BANNER_TONES[chosen] ? BANNER_TONES[chosen] : COLLECTIONS[key].tone;
+};
 
 export const COLLECTIONS = {
   deals: {
