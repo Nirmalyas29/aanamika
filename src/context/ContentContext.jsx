@@ -1,9 +1,9 @@
-import React, { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { THEMES } from '../../shared/themes.js';
 import { DEFAULT_CONTENT } from '../../shared/content.js';
 import { rulesFrom } from '../../shared/pricing.js';
 import { normalizeContent } from '../../shared/content-schema.js';
-import { setSavedWhatsApp, whatsappNumber } from '../config/index.js';
+import { setSavedWhatsApp } from '../config/index.js';
 import { api } from '../services/api.js';
 
 const CACHE = 'aanamika:content';
@@ -66,10 +66,8 @@ export function ContentProvider({ children }) {
     document.querySelector('meta[name="description"]')?.setAttribute('content', content.seo.description);
   }, [content.brand.favicon, content.seo.description]);
 
-  // A changed WhatsApp number re-draws the page once, so every link picks it up.
-  return (
-    <ContentContext.Provider value={{ content, rules }}>
-      <Fragment key={whatsappNumber()}>{children}</Fragment>
-    </ContentContext.Provider>
-  );
+  // Every WhatsApp link lives in a component that reads this context, so a changed number
+  // re-renders them in place. (Re-keying the whole tree used to reset the cart and open menus.)
+  const value = useMemo(() => ({ content, rules }), [content, rules]);
+  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }

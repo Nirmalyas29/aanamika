@@ -64,11 +64,11 @@ export function Field({ field, value, onChange }) {
           id={id}
           type="text"
           inputMode={field.type === 'digits' ? 'numeric' : undefined}
-          maxLength={field.max}
+          maxLength={field.type === 'digits' ? undefined : field.max}
           placeholder={isDataImage(value) ? 'Uploaded picture' : field.placeholder}
           spellCheck={field.type === 'link' || field.type === 'image' ? false : undefined}
           value={isDataImage(value) ? '' : (value ?? '')}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(field.type === 'digits' ? e.target.value.replace(/\D/g, '').slice(0, 15) : e.target.value)}
           className={input}
         />
       );
